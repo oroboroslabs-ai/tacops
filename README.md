@@ -1,6 +1,6 @@
 # TacOps — Decentralized Communications Dashboard
 
-A local-first, group-owned social dashboard. It looks and works like a charcoal
+A local-first, group-owned social dashboard. Created by the Architect (Oroboros Labs). It looks and works like a charcoal
 Reddit feed, but posts are sealed into encrypted groups unless the user chooses
 to open a platform's own native composer.
 
