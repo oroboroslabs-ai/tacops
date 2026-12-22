@@ -184,7 +184,7 @@ The **Shorts** filter shows TikTok and YouTube Shorts.
 
 ## 13. P2P
 
-`/p2p` is a room-code WebRTC chat. The host creates a 6-character room, the guest
+`/p2p` is a room-code WebRTC chat, currently **beta**. See `P2P-MANUAL.md`. The host creates a 6-character room, the guest
 joins the code, and the server only relays SDP; messages never touch the server.
 
 Each session generates an ECDH P-256 keypair, exchanges public keys over the data

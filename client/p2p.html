@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TacOps P2P — Encrypted User to User</title>
+<title>TacOps P2P (Beta) — Encrypted User to User</title>
 <meta name="description" content="TacOps P2P: room-code WebRTC chat with a session-local quad-layer HKDF hypercube and AES-256-GCM messages.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23070A0C'/%3E%3Cpath d='M8 24 16 7l8 17' fill='none' stroke='%23F4F3EF' stroke-width='2.4'/%3E%3Cpath d='M11 24h10' stroke='%23FF4500' stroke-width='2.4'/%3E%3C/svg%3E">
 <style>
@@ -71,12 +71,13 @@ h1 span{color:var(--ice)}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/tacops"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="10" stroke-dasharray="200 26" transform="rotate(-118 50 50)"/><path d="M37 68 50 32l13 36M42 57h16" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></svg>TACOPS <em>P2P</em></a>
+  <a class="brand" href="/tacops"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="10" stroke-dasharray="200 26" transform="rotate(-118 50 50)"/><path d="M37 68 50 32l13 36M42 57h16" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></svg>TACOPS <em>P2P</em></a><span class="pill" style="color:var(--orange);border-color:rgba(255,69,0,.4)">BETA</span>
   <span class="pill" id="netPill">offline</span>
+  <a class="pill" href="https://github.com/oroboroslabs-ai/tacops/blob/master/P2P-MANUAL.md" target="_blank" rel="noopener">Manual</a>
   <a class="pill" href="/tacops" style="margin-left:0">Dashboard</a>
 </header>
 <main class="wrap">
-  <div class="kicker">P2P · USER TO USER · SESSION-LOCAL HYPERCUBE</div>
+  <div class="kicker">P2P BETA · USER TO USER · SESSION-LOCAL HYPERCUBE</div>
   <h1>Key to key.<br><span>Not account to account.</span></h1>
   <p class="lede">A room-code WebRTC chat with its own four-layer HKDF schedule. The key is derived session-locally from ECDH and never stored on the server. Messages are AES-256-GCM.</p>
   <div class="grid">
