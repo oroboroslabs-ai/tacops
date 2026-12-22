@@ -1,0 +1,65 @@
+{
+ "tree_sha256": "dec8df77a695ffb328d5bbb2de851d0c61905b070562b94e6685ae187c432fdc",
+ "files": [
+  {
+   "path": "server.py",
+   "bytes": 16469,
+   "sha256": "eed68eb184c00345d9621b92a0dc8201aecce23982ca4d07e17ea82960a3a568"
+  },
+  {
+   "path": "relay.py",
+   "bytes": 5378,
+   "sha256": "4f9b68306dcf8f78186e93d3b8a7b53dc26d34ec2f8c4fda859eb80c8bd4f464"
+  },
+  {
+   "path": "demo.py",
+   "bytes": 3661,
+   "sha256": "10cb2dad7d430305c8bddca7055c6e594dd125bc6704af0790a475b441cf4660"
+  },
+  {
+   "path": "run.ps1",
+   "bytes": 519,
+   "sha256": "83076336ba8ad9902d92a4a9c4dbf18e5e660a27f9bf9a812d9d6b4718770b18"
+  },
+  {
+   "path": "README.md",
+   "bytes": 2945,
+   "sha256": "50837f3b988b47a7020c5ae2eed6eabdcedae24a9ed4b113a81c3f7a97392624"
+  },
+  {
+   "path": "PALETTE.md",
+   "bytes": 2052,
+   "sha256": "97e48ab0b7bef09d6ea90097477b308015c33e0c98283156dcab30018d63d5b8"
+  },
+  {
+   "path": "commons/__init__.py",
+   "bytes": 32,
+   "sha256": "5234b288b6249a13f323dda348daf47f06cc1bcd32654cae46235232b7efe66e"
+  },
+  {
+   "path": "commons/core.py",
+   "bytes": 12129,
+   "sha256": "f81e2b1946cf37755c7b072bfd10d3483378bb39b5de40895137576751bbad79"
+  },
+  {
+   "path": "commons/store.py",
+   "bytes": 3340,
+   "sha256": "d423147c57233fb56a10c20f2c607aa000877d4bba65c060662843ea11a64913"
+  },
+  {
+   "path": "client/index.html",
+   "bytes": 26730,
+   "sha256": "21dd07b13ba46ebdb676c2d6c745bc23e3edfe52725810ef289e4a6c060eb166"
+  },
+  {
+   "path": "client/p2p.html",
+   "bytes": 12940,
+   "sha256": "f39bbb46a3a2022fb5c68b944fd903e97274d1ae47b7d4e6b5c8f5538a8f41ce"
+  },
+  {
+   "path": "tests/test_core.py",
+   "bytes": 5563,
+   "sha256": "dd5097b6fc77e84743ca7288917e01a05e62122679ba4edd225e1d16af2a81e2"
+  }
+ ]
+}

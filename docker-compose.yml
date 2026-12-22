@@ -1,0 +1,8 @@
+services:
+  tacops:
+    build: .
+    ports:
+      - "127.0.0.1:8898:8898"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

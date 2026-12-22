@@ -1,0 +1,15 @@
+data/
+dist/
+build/
+.venv-build/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+*.commons.json
+*.zip
+*.tar.gz
+TacOps.spec
+.DS_Store
+Thumbs.db

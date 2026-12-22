@@ -1,0 +1,60 @@
+name: release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt -r requirements-build.txt
+      - run: .\packaging\windows\build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/TacOps-windows-x64.zip
+            dist/SHA256SUMS.txt
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt -r requirements-build.txt
+      - run: chmod +x packaging/linux/build.sh && ./packaging/linux/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/TacOps-linux-x64.tar.gz
+            dist/SHA256SUMS.txt
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - run: |
+          mv artifacts/windows/SHA256SUMS.txt artifacts/windows/SHA256SUMS-windows.txt
+          mv artifacts/linux/SHA256SUMS.txt artifacts/linux/SHA256SUMS-linux.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/windows/TacOps-windows-x64.zip
+            artifacts/windows/SHA256SUMS-windows.txt
+            artifacts/linux/TacOps-linux-x64.tar.gz
+            artifacts/linux/SHA256SUMS-linux.txt

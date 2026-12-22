@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commons · P2P</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23081218'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23f0c979' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+  :root{--text:#f4efe6;--dim:#9aa6a3;--line:rgba(255,255,255,.14);--mint:#6fe0b8;--bad:#ef8a70;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(900px 600px at 10% -10%,#2a2317 0,rgba(18,58,68,0) 60%),
+      radial-gradient(800px 600px at 100% 0,#14231f 0,rgba(26,42,90,0) 55%),
+      radial-gradient(700px 700px at 50% 115%,#1b2340 0,rgba(12,58,51,0) 60%),
+      linear-gradient(160deg,#050b10,#081319 45%,#060b10);background-attachment:fixed}
+  .blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:.45;pointer-events:none;animation:drift 24s ease-in-out infinite alternate}
+  .b1{width:460px;height:460px;left:-140px;top:-100px;background:radial-gradient(circle,#e3b04b,transparent 65%)}
+  .b2{width:520px;height:520px;right:-200px;top:10%;background:radial-gradient(circle,#57c7a3,transparent 65%);animation-delay:-8s}
+  @keyframes drift{to{transform:translate3d(40px,50px,0) scale(1.1)}}
+  .grain{position:fixed;inset:0;pointer-events:none;opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .shell{position:relative;max-width:980px;margin:0 auto;padding:22px 18px 50px}
+  .glass{position:relative;border-radius:22px;border:1px solid var(--line);
+    background:linear-gradient(135deg,rgba(255,255,255,.085),rgba(255,255,255,.035));
+    box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22);
+    -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);overflow:hidden}
+  .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 32%,transparent 66%,rgba(255,255,255,.07))}
+  .glass::after{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent)}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;margin-bottom:16px;border-radius:20px}
+  .logo{font-weight:750}.logo i{font-style:normal;color:var(--mint)}
+  .spacer{flex:1}
+  .pill{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(0,0,0,.18)}
+  .pill.ok{color:var(--mint);border-color:rgba(111,224,184,.35)}
+  .pill.bad{color:var(--bad);border-color:rgba(239,138,112,.35)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .panel{padding:16px}
+  h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.16em;color:var(--dim);margin:0 0 10px}
+  textarea,input{width:100%;background:rgba(3,10,12,.45);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;outline:none}
+  textarea{resize:vertical;min-height:96px;font-family:var(--mono);font-size:12px}
+  input:focus,textarea:focus{border-color:rgba(111,224,184,.45);box-shadow:0 0 0 3px rgba(111,224,184,.12)}
+  button{border:1px solid var(--line);background:rgba(255,255,255,.055);color:var(--text);border-radius:12px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;transition:.16s}
+  button:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+  button.primary{border-color:transparent;color:#171007;background:linear-gradient(160deg,#f7d488,#d9a441);box-shadow:0 10px 30px rgba(227,176,75,.25)}
+  button.ghost{background:transparent}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .field{margin-bottom:9px}
+  label{font-size:11.5px;color:var(--dim)}
+  .msgs{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(0,0,0,.18)}
+  .m{padding:8px 11px;border-radius:13px;max-width:82%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
+  .m.me{margin-left:auto;background:linear-gradient(150deg,rgba(111,224,184,.14),rgba(111,224,184,.03));border-color:rgba(111,224,184,.22)}
+  .m .meta{font-size:10.5px;color:var(--dim);margin-bottom:2px}
+  .mono{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);margin:12px 0}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(8px);background:rgba(12,22,26,.9);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:10px 16px;border-radius:13px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .pan{width:100%;accent-color:#e3b04b}
+.p2p-tag{font-size:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);border-radius:999px;padding:3px 8px}
+.p2p-tag.on{border-color:var(--pc,var(--ice));color:var(--pc,var(--ice));background:rgba(255,255,255,.07)}
+.mtags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.mtag{font-size:9px;border:1px solid var(--pc);color:var(--pc);border-radius:5px;padding:1px 4px}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="grain"></div>
+<div class="shell">
+  <header class="glass">
+    <div class="logo">Commons<i>.</i> P2P</div>
+    <span class="pill" id="status">not connected</span>
+    <div class="spacer"></div>
+    <a href="/" style="color:var(--dim);font-size:13px;text-decoration:none">← lobby</a>
+  </header>
+
+  <div class="grid">
+    <section class="panel glass">
+      <h2>Connect — one code each way</h2>
+      <p class="mono">No relay, no signaling server. Host makes an offer, guest answers, host pastes the answer.</p>
+      <div class="divider"></div>
+      <div class="row"><button id="hostBtn" class="primary">Host: create offer</button>
+        <button id="guestBtn" class="ghost">Guest: answer an offer</button></div>
+      <div class="field" style="margin-top:10px"><label>Your code</label><textarea id="localSdp" readonly placeholder="your offer/answer appears here"></textarea></div>
+      <div class="row"><button id="copyLocal" class="ghost">Copy your code</button></div>
+      <div class="field" style="margin-top:10px"><label>Their code</label><textarea id="remoteSdp" placeholder="paste their code"></textarea></div>
+      <button id="connectBtn" class="primary">Connect</button>
+      <p class="mono" id="hint" style="margin-top:8px"></p>
+    </section>
+
+    <section class="panel glass">
+      <h2>Chat + voice</h2>
+      <div class="msgs" id="msgs"><div class="mono">Connected chat appears here.</div></div>
+      <div class="row" id="p2pTags" style="margin-top:8px" aria-label="Mark message for platform"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="chatInput" class="grow" placeholder="message" style="flex:1">
+        <button id="sendBtn" class="primary">Send</button>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <button id="voiceBtn" class="ghost">Start voice</button>
+        <button id="muteBtn" class="ghost" disabled>Mute</button>
+        <span class="mono" id="voiceState">mic off</span>
+      </div>
+      <div class="field" style="margin-top:8px"><label>Spatial pan <span class="mono" id="panVal">0.00</span></label>
+        <input id="pan" class="pan" type="range" min="-1" max="1" step="0.01" value="0"></div>
+      <audio id="remoteAudio" autoplay playsinline></audio>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function status(t,ok){$('#status').textContent=t;$('#status').className='pill '+(ok?'ok':'bad');}
+const P2P_COLOR={facebook:'#1877F2',x:'#F4F3EF',google:'#EA4335',reddit:'#FF4500',youtube:'#FF0000',instagram:'#E1306C',linkedin:'#0A66C2',tiktok:'#25F4EE'};
+const P2P_MARK={facebook:'f',x:'X',google:'G',reddit:'r',youtube:'▶',instagram:'ig',linkedin:'in',tiktok:'tt'};
+let p2pSelected=new Set((()=>{try{return JSON.parse(localStorage.getItem('tacops.p2p.platforms')||'[]')}catch{return[]}})());
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderP2PTags(){
+  const el=$('#p2pTags'); if(!el)return;
+  el.innerHTML=[...Object.keys(P2P_COLOR)].map(id=>`<button class="p2p-tag ${p2pSelected.has(id)?'on':''}" data-p2p="${id}" style="--pc:${P2P_COLOR[id]}">${id.toUpperCase()}</button>`).join('');
+  [...el.querySelectorAll('[data-p2p]')].forEach(b=>b.onclick=()=>{const id=b.dataset.p2p;p2pSelected.has(id)?p2pSelected.delete(id):p2pSelected.add(id);try{localStorage.setItem('tacops.p2p.platforms',JSON.stringify([...p2pSelected]))}catch{}renderP2PTags();});
+}
+function addMsg(text,me=false,platforms=[]){
+  const d=document.createElement('div');d.className='m'+(me?' me':'');
+  const time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const tags=platforms.map(id=>`<span class="mtag" style="--pc:${P2P_COLOR[id]||'#D3E2EE'}">${P2P_MARK[id]||id}</span>`).join('');
+  d.innerHTML=`<div class="meta">${me?'you':'peer'} · ${time}</div>${tags?`<div class="mtags">${tags}</div>`:''}<div>${esc(text)}</div>`;
+  $('#msgs').appendChild(d);$('#msgs').scrollTop=1e9;
+}
+
+let pc=null, dc=null, localStream=null, remoteStream=null, audioCtx=null, panner=null, srcNode=null, muted=false;
+const ICE=[]; // LAN only by default; add {urls:'stun:...'} if needed
+
+function newPC(){
+  pc=new RTCPeerConnection({iceServers:ICE});
+  pc.oniceconnectionstatechange=()=>{
+    const s=pc.iceConnectionState;
+    status(s, s==='connected'||s==='completed');
+    if(s==='failed'||s==='disconnected') toast('connection '+s);
+  };
+  pc.ondatachannel=e=>bindDC(e.channel);
+  pc.ontrack=e=>{
+    remoteStream=e.streams[0]||new MediaStream([e.track]);
+    $('#remoteAudio').srcObject=remoteStream;
+    setupPan();
+    status('connected',true);
+  };
+  if(localStream) for(const t of localStream.getTracks()) pc.addTrack(t,localStream);
+  return pc;
+}
+
+async function iceComplete(p){
+  if(p.iceGatheringState==='complete') return;
+  await new Promise(res=>{
+    const done=()=>{if(p.iceGatheringState==='complete'){p.removeEventListener('icegatheringstatechange',done);res();}};
+    p.addEventListener('icegatheringstatechange',done);
+    setTimeout(res,3500);
+  });
+}
+
+function bindDC(ch){
+  dc=ch;dc.onopen=()=>{status('connected',true);toast('data channel open');};
+  dc.onmessage=e=>{let d=String(e.data);try{const o=JSON.parse(d);if(o&&o.t==='msg'){addMsg(o.text,false,o.platforms||[]);return;}}catch{}addMsg(d,false);};
+  dc.onclose=()=>status('closed',false);
+}
+
+$('#hostBtn').onclick=async()=>{
+  try{
+    newPC();bindDC(pc.createDataChannel('chat'));
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+    await iceComplete(pc);
+    $('#localSdp').value=pc.localDescription.sdp;
+    $('#hint').textContent='Send your code to the guest, then paste their answer below and press Connect.';
+    status('offer ready',true);
+  }catch(e){toast(e.message);}
+};
+$('#guestBtn').onclick=async()=>{
+  try{
+    const offer=$('#remoteSdp').value.trim();
+    if(!offer){toast('paste the host offer first');return;}
+    newPC();await pc.setRemoteDescription({type:'offer',sdp:offer});
+    const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+    await iceComplete(pc);
+    $('#localSdp').value=pc.localDescription.sdp;
+    $('#hint').textContent='Send this answer back to the host.';
+    status('answer ready',true);
+  }catch(e){toast(e.message);}
+};
+$('#connectBtn').onclick=async()=>{
+  try{
+    const sdp=$('#remoteSdp').value.trim();if(!sdp){toast('paste their code');return;}
+    if(!pc){toast('host: create an offer first');return;}
+    if(pc.localDescription && pc.localDescription.type==='answer'){
+      toast('guest: just send your answer back — no connect needed');return;
+    }
+    await pc.setRemoteDescription({type:'answer',sdp});
+    status('connecting…',false);
+  }catch(e){toast(e.message);}
+};
+$('#copyLocal').onclick=async()=>{try{await navigator.clipboard.writeText($('#localSdp').value);toast('copied');}catch{toast('select and copy');}};
+
+renderP2PTags();
+  $('#sendBtn').onclick=sendMsg;
+$('#chatInput').onkeydown=e=>{if(e.key==='Enter')sendMsg();};
+function sendMsg(){
+  const v=$('#chatInput').value.trim();if(!v)return;
+  if(!dc||dc.readyState!=='open'){toast('not connected');return;}
+  const payload=JSON.stringify({t:'msg',text:v,platforms:[...p2pSelected]});
+  dc.send(payload);addMsg(v,true,[...p2pSelected]);$('#chatInput').value='';
+}
+
+$('#voiceBtn').onclick=async()=>{
+  try{
+    if(!navigator.mediaDevices?.getUserMedia) throw new Error('mic unavailable');
+    localStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(!pc) newPC();
+    for(const t of localStream.getTracks()) pc.addTrack(t,localStream);
+    $('#voiceState').textContent='mic on';
+    $('#muteBtn').disabled=false;
+    toast('voice added');
+  }catch(e){toast(e.message);}
+};
+function setupPan(){
+  if(!remoteStream) return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    srcNode=audioCtx.createMediaStreamSource(remoteStream);
+    panner=audioCtx.createStereoPanner();
+    srcNode.connect(panner).connect(audioCtx.destination);
+  }catch(e){/* audio element still plays */}
+}
+$('#pan').oninput=e=>{const v=+e.target.value;$('#panVal').textContent=v.toFixed(2);if(panner)panner.pan.value=v;};
+$('#muteBtn').onclick=()=>{
+  if(!localStream)return;muted=!muted;
+  for(const t of localStream.getAudioTracks()) t.enabled=!muted;
+  $('#muteBtn').textContent=muted?'Unmute':'Mute';
+  $('#voiceState').textContent=muted?'mic muted':'mic on';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TacOps — Decentralized Communications Dashboard</title>
+<meta name="theme-color" content="#050506">
+<meta name="description" content="TacOps: a black-and-silver decentralized communications dashboard for encrypted groups. Post to your group, or open a native platform composer when you choose.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23070A0C'/%3E%3Cpath d='M8 24 16 7l8 17' fill='none' stroke='%23D3E2EE' stroke-width='2.4'/%3E%3Cpath d='M11 24h10' stroke='%23F4F3EF' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/tacops.css">
+</head>
+<body class="reddit">
+<div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+<div class="grain"></div>
+
+<header class="cover glass">
+  <a class="brand" href="/tacops" aria-label="TacOps home">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-dasharray="200 26" transform="rotate(-118 50 50)"/><path d="M37 68 50 32l13 36M42 57h16" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round"/></svg></span>
+    <span class="word">TACOPS</span><span class="sub">DECENTRALIZED COMMUNICATIONS DASHBOARD</span>
+  </a>
+  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8"/></svg><input id="search" placeholder="Search posts, groups, shorts" autocomplete="off"></label>
+  <div class="cover-right">
+    <button class="pill" id="skinBtn" title="Dashboard style">REDDIT</button>
+    <button class="pill scene" id="scenePill" title="Appearance scene">TACOPS</button>
+    <span class="pill" id="modePill">COVER · GROUP</span>
+    <span class="pill" id="idPill">no identity</span>
+    <button class="iconbtn" id="helpBtn" title="How TacOps works" aria-label="Help">?</button>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="rail left">
+    <section class="panel glass">
+      <div class="panel-head"><h2>Identity</h2><button class="tiny" id="switchBtn">switch</button></div>
+      <div class="idcard">
+        <div class="avatar" id="avatar">?</div>
+        <div><div class="idname" id="idName">No identity</div><div class="idmeta" id="idMeta">Create one to begin</div></div>
+      </div>
+      <div class="vaultline" id="vaultLine">vault · not initialised</div>
+      <button class="wide primary" id="newIdBtn">Create identity</button>
+    </section>
+
+    <section class="panel glass">
+      <div class="panel-head"><h2>Decentralized groups</h2><button class="tiny" id="newGroupBtn">+ create</button></div>
+      <div id="groupList" class="grouplist"><div class="empty small">No groups yet.</div></div>
+      <div class="panel-foot">
+      <button class="wide" id="joinBtn">Join a group</button>
+      <button class="wide danger" id="removeBtn">Remove group</button>
+    </div>
+    </section>
+
+    <section class="panel glass compact">
+      <div class="panel-head"><h2>Posting mode</h2></div>
+      <div class="mode-explain"><span class="dot brass"></span><b>Local</b><p>Encrypted local post. Your platform pages stay untouched.</p></div>
+      <div class="mode-explain"><span class="dot mint"></span><b>Native</b><p>Opens the platform's own composer. You press send there.</p></div>
+    </section>
+  </aside>
+
+  <main class="feed-col">
+    <div class="feedbar glass">
+      <div class="sort" role="tablist" aria-label="Sort posts">
+        <button class="active" data-sort="hot">Hot</button><button data-sort="new">New</button><button data-sort="top">Top</button>
+      </div>
+      <button class="tiny shorts-filter" id="shortsBtn" title="Show Shorts">Shorts</button>
+      <div class="crumb" id="crumb">t/acops · select a group</div>
+      <button class="tiny" id="refreshBtn" title="Refresh">↻</button>
+    </div>
+
+    <section class="composer glass" id="composer">
+      <div class="composer-top">
+        <div class="avatar small" id="composerAvatar">?</div>
+        <div class="composer-who"><b id="composerName">No identity</b><span>posting to <b id="composerGroup">no group</b></span></div>
+        <div class="seg" role="tablist" aria-label="Post mode">
+          <button class="active" data-mode="group">Local · encrypted</button>
+          <button data-mode="native">Native</button>
+        </div>
+      </div>
+      <textarea id="postText" maxlength="5000" placeholder="What is moving? Group mode keeps this inside the encrypted group."></textarea>
+      <div class="platform-row" id="platformRow" aria-label="Native platforms"></div>
+      <div class="composer-bottom">
+        <div class="compose-hint" id="composeHint">Only members with the group key can read this.</div>
+        <div class="row">
+          <button class="tiny" id="draftBtn">Draft</button>
+          <button class="primary" id="postBtn">Post to group</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="feed" id="feed"><div class="empty">Select or create a group to see its feed.</div></div>
+  </main>
+
+  <aside class="rail right">
+    <section class="panel glass">
+      <div class="panel-head"><h2>Cover identity</h2><span class="pill ok" id="coverCount">0 linked</span></div>
+      <p class="panel-note">Use the login you already have. Linking is for identity; group posts never go to the platform.</p>
+      <div id="platformList" class="platform-list"></div>
+    </section>
+
+    <section class="panel glass">
+      <div class="panel-head"><h2>Group vault</h2><span class="pill" id="vaultPill">not ready</span></div>
+      <div class="vaultbox">
+        <div class="vaultrow"><span>Algorithm</span><b id="vaultAlg">X25519 / HKDF ×4 / AES-256-GCM</b></div>
+        <div class="vaultrow"><span>Fingerprint</span><code id="vaultFp">—</code></div>
+        <div class="vaultrow"><span>Wrapped keys</span><b id="vaultMembers">0</b></div>
+        <div class="vaultrow"><span>Epoch</span><b id="vaultEpoch">—</b></div>
+      </div>
+      <button class="wide" id="accessBtn">Group access / key</button>
+    </section>
+
+    <section class="panel glass compact">
+      <div class="panel-head"><h2>Relay</h2><span class="pill" id="relayPill">checking</span></div>
+      <p class="panel-note">Group events are signed. The relay carries them; it cannot read the group key.</p>
+      <button class="wide" id="syncBtn">Sync group</button>
+    </section>
+
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modal" aria-hidden="true"><div class="dialog glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="dialog-head"><h3 id="modalTitle">TacOps</h3><button class="iconbtn" id="modalClose" aria-label="Close">×</button></div>
+  <div class="dialog-body" id="modalBody"></div>
+  <div class="dialog-foot" id="modalFoot"></div>
+</div></div>
+
+<script src="/tacops.js"></script>
+</body>
+</html>

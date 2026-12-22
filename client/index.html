@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commons</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23081218'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23f0c979' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --text:#f4efe6; --dim:#9aa6a3; --line:rgba(255,255,255,.14);
+    --mint:#6fe0b8; --mint-dim:#3f9c81; --warn:#e8c07a; --bad:#ef8a70;
+    --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.045);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --r:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(1100px 700px at 12% -10%, #2a2317 0%, rgba(18,58,68,0) 60%),
+      radial-gradient(900px 700px at 105% 5%, #14231f 0%, rgba(26,42,90,0) 55%),
+      radial-gradient(900px 900px at 50% 115%, #1b2340 0%, rgba(12,58,51,0) 60%),
+      linear-gradient(160deg,#050b10 0%, #081319 45%, #060b10 100%);
+    background-attachment:fixed; overflow-x:hidden;
+  }
+  .blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:.5;pointer-events:none;z-index:0;animation:drift 26s ease-in-out infinite alternate}
+  .b1{width:520px;height:520px;left:-160px;top:-120px;background:radial-gradient(circle,#e3b04b,transparent 65%)}
+  .b2{width:600px;height:600px;right:-220px;top:8%;background:radial-gradient(circle,#57c7a3,transparent 65%);animation-delay:-9s}
+  .b3{width:520px;height:520px;left:35%;bottom:-260px;background:radial-gradient(circle,#3a4a8c,transparent 65%);animation-delay:-17s}
+  @keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(40px,60px,0) scale(1.12)}}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+  .shell{position:relative;z-index:2;max-width:1220px;margin:0 auto;padding:22px 18px 60px}
+  .glass{
+    position:relative;border-radius:var(--r);
+    background:linear-gradient(135deg, rgba(255,255,255,.085), rgba(255,255,255,.035));
+    border:1px solid var(--line);
+    box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.25);
+    -webkit-backdrop-filter:blur(22px) saturate(170%); backdrop-filter:blur(22px) saturate(170%);
+    overflow:hidden;
+  }
+  .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 66%,rgba(255,255,255,.07) 100%)}
+  .glass::after{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent)}
+  header.top{display:flex;align-items:center;gap:12px;padding:14px 18px;margin-bottom:16px;border-radius:20px}
+  .logo{font-weight:750;letter-spacing:.3px;font-size:17px}
+  .logo i{font-style:normal;color:var(--mint);text-shadow:0 0 18px rgba(111,224,184,.55)}
+  .pill{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(0,0,0,.18)}
+  .pill.ok{color:var(--mint);border-color:rgba(111,224,184,.35);box-shadow:0 0 18px rgba(111,224,184,.12) inset}
+  .pill.bad{color:var(--bad);border-color:rgba(239,138,112,.35)}
+  .spacer{flex:1}
+  nav{display:flex;gap:6px;padding:6px;margin-bottom:16px;border-radius:16px;width:max-content;max-width:100%;flex-wrap:wrap}
+  nav button{border:0;background:transparent;color:var(--dim);padding:8px 14px;border-radius:11px;font-weight:600;font-size:13.5px;cursor:pointer;transition:.18s}
+  nav button:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  nav button.active{color:#171007;background:linear-gradient(160deg,#f7d488,#d9a441);box-shadow:0 8px 24px rgba(227,176,75,.28)}
+  main{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .panel{padding:16px}
+  h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.16em;color:var(--dim);margin:0 0 10px;font-weight:650}
+  .group{display:block;width:100%;text-align:left;background:rgba(255,255,255,.02);border:1px solid transparent;color:var(--text);padding:10px 11px;border-radius:14px;cursor:pointer;margin-bottom:6px;transition:.16s}
+  .group:hover{background:rgba(255,255,255,.06);transform:translateY(-1px)}
+  .group.active{border-color:rgba(111,224,184,.3);background:linear-gradient(135deg,rgba(111,224,184,.14),rgba(111,224,184,.03));box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .group small{display:block;color:var(--dim);font-size:11.5px;margin-top:2px}
+  input,textarea,select,button{font:inherit;color:var(--text)}
+  input,textarea,select{
+    background:rgba(3,10,12,.45);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:.18s
+  }
+  input:focus,textarea:focus,select:focus{border-color:rgba(111,224,184,.45);box-shadow:0 0 0 3px rgba(111,224,184,.12)}
+  textarea{width:100%;resize:vertical;min-height:84px}
+  button{border:1px solid var(--line);background:rgba(255,255,255,.055);border-radius:12px;padding:9px 14px;cursor:pointer;font-weight:600;transition:.16s}
+  button:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+  button.primary{border-color:transparent;color:#171007;background:linear-gradient(160deg,#f7d488,#d9a441);box-shadow:0 10px 30px rgba(227,176,75,.25)}
+  button.primary:hover{filter:brightness(1.04)}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1;min-width:0}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:9px}
+  label{font-size:11.5px;color:var(--dim);letter-spacing:.04em}
+  .tag{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:7px;padding:1px 6px;color:var(--dim);text-transform:lowercase}
+  .tag.join{color:var(--mint);border-color:rgba(111,224,184,.35)}
+  .tag.rule{color:var(--warn);border-color:rgba(232,192,122,.35)}
+  .mono{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+  .feed{display:flex;flex-direction:column;gap:10px;margin-top:14px;max-height:56vh;overflow:auto;padding-right:4px}
+  .msg{border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:11px 13px;background:linear-gradient(150deg,rgba(255,255,255,.055),rgba(255,255,255,.02));max-width:86%;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+  .msg.mine{margin-left:auto;border-color:rgba(111,224,184,.22);background:linear-gradient(150deg,rgba(111,224,184,.13),rgba(111,224,184,.03))}
+  .meta{display:flex;gap:8px;align-items:center;color:var(--dim);font-size:11px;margin-bottom:4px}
+  .body{white-space:pre-wrap;overflow-wrap:anywhere}
+  .badge{font-size:10.5px;border-radius:999px;padding:2px 9px;border:1px solid rgba(111,224,184,.35);color:var(--mint);background:rgba(111,224,184,.06)}
+  .badge.bad{color:var(--bad);border-color:rgba(239,138,112,.4);background:rgba(239,138,112,.06)}
+  .empty{color:var(--dim);padding:26px;text-align:center;font-size:14px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:rgba(12,22,26,.9);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:10px 16px;border-radius:13px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);margin:12px 0}
+  .wire-item{padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);margin-bottom:8px}
+  .wire-item a{color:var(--mint);text-decoration:none}
+  .wire-item .s{color:var(--dim);font-size:12px;margin-top:3px}
+  .solo-item{padding:10px 12px;border-left:2px solid rgba(111,224,184,.35);margin-bottom:8px;background:rgba(255,255,255,.025);border-radius:0 12px 12px 0}
+  svg.spadial{width:100%;height:auto;max-height:62vh;display:block}
+  .node{cursor:pointer}
+  .node text{font-size:10px;fill:#d9d2c4;font-family:var(--mono)}
+  .node circle{transition:.18s}
+  .node:hover circle{r:9}
+  @media(max-width:900px){.feed{max-height:none}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="grain"></div>
+
+<div class="shell">
+  <header class="top glass">
+    <div class="logo">Commons<i>.</i></div><a class="pill" href="/tacops" style="color:var(--mint)">TacOps →</a>
+    <span class="pill" id="relayPill">relay …</span>
+    <span class="pill" id="idPill">no identity</span>
+    <div class="spacer"></div>
+    <input id="handle" placeholder="handle" size="10" aria-label="handle">
+    <button id="makeId" class="primary">Create identity</button>
+    <select id="idSelect" aria-label="identity"></select>
+  </header>
+
+  <nav class="glass">
+    <button data-view="groups" class="active">Groups</button>
+    <button data-view="wire">Wire</button>
+    <button data-view="solo">My Solo</button>
+    <button data-view="spadial">Spadial</button>
+    <button data-view="p2p">P2P</button>
+  </nav>
+
+  <!-- GROUPS -->
+  <main id="view-groups">
+    <aside class="panel glass">
+      <h2>Groups</h2>
+      <div id="groupList"></div>
+      <div class="divider"></div>
+      <h2>New group</h2>
+      <div class="field"><label for="gname">Name</label><input id="gname" placeholder="a commons"></div>
+      <div class="field"><label for="gjoin">Join policy</label>
+        <select id="gjoin"><option value="open">open</option><option value="invite">invite only</option></select></div>
+      <button id="makeGroup" class="primary">Create group</button>
+      <div class="divider"></div>
+      <h2>Import</h2>
+      <input id="importFile" type="file" accept=".json,.commons">
+    </aside>
+    <section class="panel glass" id="stage">
+      <div class="empty">Pick a group, or create one. Keys and data stay in your folder.</div>
+    </section>
+  </main>
+
+  <!-- WIRE -->
+  <main id="view-wire" style="display:none">
+    <aside class="panel glass">
+      <h2>News wire</h2>
+      <div class="field"><label for="feedUrl">RSS / Atom URL</label>
+        <input id="feedUrl" placeholder="https://example.org/feed.xml"></div>
+      <button id="loadFeed" class="primary">Load feed</button>
+      <div class="divider"></div>
+      <div class="field"><label for="wireGroup">Roll into group</label><select id="wireGroup"></select></div>
+      <div class="field"><label for="wireLimit">Items</label><input id="wireLimit" type="number" value="3" min="1" max="10"></div>
+      <button id="rollFeed" class="ghost">Roll headlines</button>
+      <p class="mono" style="margin-top:12px">Pulled by your own server. No aggregator, no tracking.</p>
+    </aside>
+    <section class="panel glass">
+      <h2 id="feedTitle">No feed loaded</h2>
+      <div id="feedBody"><div class="empty">Load a feed to see headlines.</div></div>
+    </section>
+  </main>
+
+  <!-- SOLO -->
+  <main id="view-solo" style="display:none">
+    <aside class="panel glass">
+      <h2>My Solo</h2>
+      <p class="mono">Private. Signed locally. Never published to a relay or group.</p>
+      <div class="divider"></div>
+      <textarea id="soloText" placeholder="Write for yourself…"></textarea>
+      <div class="row" style="margin-top:8px"><button id="soloSave" class="primary">Save</button>
+        <span class="grow mono" id="soloState"></span></div>
+    </aside>
+    <section class="panel glass">
+      <h2 id="soloTitle">Entries</h2>
+      <div id="soloList"><div class="empty">Nothing yet.</div></div>
+    </section>
+  </main>
+
+  <!-- SPADIAL -->
+  <main id="view-spadial" style="display:none;grid-template-columns:1fr">
+    <section class="panel glass">
+      <div class="row"><h2 style="margin:0">Spadial — the shape of the commons</h2><div class="spacer"></div>
+        <span class="mono" id="spadialInfo"></span></div>
+      <div class="divider"></div>
+      <div id="spadialWrap"><div class="empty">No groups yet.</div></div>
+      <p class="mono" style="margin-top:10px">Groups orbit the centre; members sit around their group; forks link back to their origin. Voice in P2P pans by position.</p>
+    </section>
+  </main>
+
+  <!-- P2P -->
+  <main id="view-p2p" style="display:none;grid-template-columns:1fr">
+    <section class="panel glass">
+      <h2>Peer to peer</h2>
+      <p class="sub">Direct browser-to-browser chat and voice. No relay, no signaling server: you exchange one code each way.</p>
+      <div class="divider"></div>
+      <p>Open the dedicated P2P room — manual offer/answer, data channel chat, voice with spatial pan.</p>
+      <a href="/p2p" target="_blank"><button class="primary">Open P2P</button></a>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = h => (h||'').slice(0,10);
+let STATE = {identities:[],groups:[],current:null,relay:'',view:'groups'};
+let chatTimer = null;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+
+async function api(path, method='GET', body=null){
+  const opt={method,headers:{}};
+  if(body!==null){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body);}
+  const r=await fetch(path,opt);
+  const j=await r.json().catch(()=>({ok:false,error:'bad json'}));
+  if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+  return j;
+}
+
+function handle(){return $('#idSelect').value||'';}
+
+function switchView(v){
+  STATE.view=v;
+  if(location.hash !== '#'+v) history.replaceState(null,'','#'+v);
+  $$('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  ['groups','wire','solo','spadial','p2p'].forEach(x=>{ $('#view-'+x).style.display = x===v?'grid':'none'; });
+  if(chatTimer){clearInterval(chatTimer);chatTimer=null;}
+  if(v==='wire') loadWirePanel();
+  if(v==='solo') loadSolo();
+  if(v==='spadial') loadSpadial();
+  if(v==='groups' && STATE.current){ startChatRefresh(); }
+}
+$$('nav button').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+
+async function refresh(){
+  const s=await api('/api/state');
+  STATE.identities=s.identities;STATE.groups=s.groups;STATE.relay=s.relay;
+  $('#idPill').textContent=s.identities.length?(handle()||s.identities[0].handle):'no identity';
+  $('#idPill').className='pill'+(s.identities.length?' ok':'');
+  $('#idSelect').innerHTML=s.identities.map(i=>`<option value="${esc(i.handle)}">${esc(i.handle)}</option>`).join('');
+  if(s.preview&&!STATE.current){STATE.current=s.preview;renderStage();}
+  $('#groupList').innerHTML=s.groups.length?s.groups.map(g=>`
+    <button class="group ${STATE.current&&STATE.current.group.id===g.id?'active':''}" data-gid="${esc(g.id)}">
+      <div>${esc(g.name)}</div><small>${g.events} events · ${esc(g.id.slice(0,12))}${g.forked_from?' · fork':''}</small></button>`).join('')
+    :`<div class="mono">no groups yet</div>`;
+  $$('.group').forEach(b=>b.onclick=()=>openGroup(b.dataset.gid));
+  $('#wireGroup').innerHTML=s.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+  if(STATE.groups[0]&&!STATE.current){ try{await openGroup(STATE.groups[0].id);}catch(e){toast(e.message);} }
+  probeRelay();
+}
+
+async function probeRelay(){
+  try{
+    const c=new AbortController();const t=setTimeout(()=>c.abort(),2500);
+    const h=await fetch('/api/relay/health',{signal:c.signal}).then(r=>r.json());clearTimeout(t);
+    $('#relayPill').textContent=h.ok?`relay ${h.groups??0} groups`:'relay down';
+    $('#relayPill').className='pill '+(h.ok?'ok':'bad');
+  }catch{$('#relayPill').textContent='relay offline';$('#relayPill').className='pill bad';}
+}
+
+async function openGroup(gid){
+  if(!gid) return;
+  const d=await api('/api/groups/'+gid);STATE.current=d;renderStage();startChatRefresh();
+  $$('.group').forEach(b=>b.classList.toggle('active',b.dataset.gid===gid));
+}
+
+function startChatRefresh(){
+  if(chatTimer) clearInterval(chatTimer);
+  chatTimer=setInterval(async()=>{
+    if(STATE.view!=='groups'||!STATE.current) return;
+    try{const d=await api('/api/groups/'+STATE.current.group.id);
+      if(d.head!==STATE.current.head){STATE.current=d;renderStage();}
+    }catch{}
+  },4000);
+}
+
+function renderStage(){
+  const d=STATE.current;if(!d)return;
+  const g=d.group,ev=d.events,ok=d.verify&&d.verify.ok;
+  const posts=ev.slice().reverse();
+  $('#stage').innerHTML=`
+    <div class="row">
+      <h2 style="margin:0;color:var(--text);text-transform:none;letter-spacing:0;font-size:20px">${esc(g.name)}</h2>
+      <span class="badge ${ok?'':'bad'}">${ok?'chain verified':'CHAIN BROKEN'}</span>
+      <span class="pill">${d.members.length} members</span>
+      <span class="pill">${esc(g.policy.join)} join</span>
+      <div class="spacer"></div><span class="mono">${esc(short(d.head))}…</span>
+    </div>
+    <div class="mono" style="margin-top:4px">${esc(g.id)}${g.forked_from?' · forked from '+esc(short(g.forked_from)):''}</div>
+    <div class="row" style="margin-top:12px">
+      <button id="joinBtn" class="ghost">Join</button>
+      <button id="forkBtn" class="ghost">Fork</button>
+      <button id="exportBtn" class="ghost">Export</button>
+      <button id="pubBtn" class="ghost">Publish to relay</button>
+      <button id="syncBtn" class="ghost">Sync</button>
+    </div>
+    <div class="divider"></div>
+    <textarea id="composer" placeholder="Write to the group… (signed with your key)"></textarea>
+    <div class="row" style="margin-top:8px"><button id="postBtn" class="primary">Send</button>
+      <span class="mono grow">${esc(handle()||'no identity')}</span></div>
+    <div class="feed" id="feed">
+      ${posts.map(e=>{
+        const t=e.type;
+        const text=t==='post'?esc(e.payload.text)
+          :t==='join'?'joined the group':t==='leave'?'left the group'
+          :t==='rule'?'changed the rules: '+esc(JSON.stringify(e.payload.policy))
+          :t==='genesis'?'created the group':esc(JSON.stringify(e.payload));
+        const mine=e.author===(STATE.identities.find(i=>i.handle===handle())||{}).public;
+        return `<div class="msg ${mine?'mine':''}">
+          <div class="meta"><span class="tag ${t}">${t}</span><span>${esc(short(e.author))}</span>
+            <span>·</span><span>${esc(e.ts)}</span><div class="spacer"></div><span class="mono">#${e.seq}</span></div>
+          <div class="body">${text}</div></div>`;
+      }).join('')||'<div class="empty">no events yet</div>'}
+    </div>`;
+
+  $('#postBtn').onclick=async()=>{try{const text=$('#composer').value.trim();if(!text)return;
+    await api(`/api/groups/${g.id}/post`,'POST',{handle:handle(),text});await openGroup(g.id);await refresh();}catch(e){toast(e.message);}};
+  $('#composer').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('#postBtn').click();}};
+  $('#joinBtn').onclick=async()=>{try{await api(`/api/groups/${g.id}/join`,'POST',{handle:handle()});await openGroup(g.id);await refresh();}catch(e){toast(e.message);}};
+  $('#forkBtn').onclick=async()=>{try{const n=prompt('Fork name',g.name+' (fork)');if(!n)return;
+    const r=await api(`/api/groups/${g.id}/fork`,'POST',{handle:handle(),name:n});await refresh();await openGroup(r.group.id);toast('forked');}catch(e){toast(e.message);}};
+  $('#exportBtn').onclick=()=>{location.href=`/api/groups/${g.id}/export`;};
+  $('#pubBtn').onclick=async()=>{try{const r=await api(`/api/groups/${g.id}/relay/publish`,'POST',{relay:STATE.relay});toast(`published ${r.published} events`);}catch(e){toast(e.message);}};
+  $('#syncBtn').onclick=async()=>{try{const r=await api(`/api/groups/${g.id}/relay/sync`,'POST',{relay:STATE.relay});toast(r.status);await openGroup(g.id);await refresh();}catch(e){toast(e.message);}};
+}
+
+/* ---------------- wire ---------------- */
+let WIRE=null;
+function loadWirePanel(){ if(WIRE) renderWire(); }
+$('#loadFeed').onclick=async()=>{
+  try{
+    const url=$('#feedUrl').value.trim();if(!url){toast('url required');return;}
+    const f=await api('/api/wire?url='+encodeURIComponent(url));
+    WIRE=f;renderWire();toast('feed loaded');
+  }catch(e){toast(e.message);}
+};
+$('#rollFeed').onclick=async()=>{
+  try{
+    const url=$('#feedUrl').value.trim(),group=$('#wireGroup').value,limit=+$('#wireLimit').value||3;
+    if(!url||!group){toast('feed and group required');return;}
+    const r=await api('/api/wire/roll','POST',{handle:handle(),group,url,limit});
+    toast(`posted ${r.posted}, skipped ${r.skipped}`);await refresh();await openGroup(group);
+  }catch(e){toast(e.message);}
+};
+function renderWire(){
+  if(!WIRE){return;}
+  $('#feedTitle').textContent=WIRE.title||'feed';
+  $('#feedBody').innerHTML=(WIRE.items||[]).map(it=>`
+    <div class="wire-item"><div><b>${esc(it.title)}</b></div>
+      <div class="s">${it.link?`<a href="${esc(it.link)}" target="_blank" rel="noreferrer">${esc(it.link)}</a>`:''}</div>
+      ${it.summary?`<div class="s">${esc(it.summary)}</div>`:''}</div>`).join('')||'<div class="empty">empty feed</div>';
+}
+
+/* ---------------- solo ---------------- */
+async function loadSolo(){
+  if(!handle()){ $('#soloList').innerHTML='<div class="empty">Create an identity first.</div>';return; }
+  try{
+    const s=await api('/api/solo?handle='+encodeURIComponent(handle()));
+    $('#soloTitle').textContent=`Entries · ${handle()}`;
+    $('#soloState').textContent=s.verified?'signed & verified':'signature issue';
+    $('#soloList').innerHTML=(s.entries||[]).slice().reverse().map(e=>`
+      <div class="solo-item"><div class="meta"><span class="mono">${esc(e.ts)}</span><div class="spacer"></div>
+        <span class="tag">${C_sig(e)?'signed':'?'}</span></div>
+        <div class="body">${esc(e.text)}</div></div>`).join('')||'<div class="empty">Nothing yet.</div>';
+  }catch(e){toast(e.message);}
+}
+function C_sig(e){return !!e.sig;}
+$('#soloSave').onclick=async()=>{
+  try{
+    const text=$('#soloText').value.trim();if(!text)return;
+    await api('/api/solo','POST',{handle:handle(),text});$('#soloText').value='';await loadSolo();toast('saved privately');
+  }catch(e){toast(e.message);}
+};
+
+/* ---------------- spadial ---------------- */
+async function loadSpadial(){
+  try{
+    const s=await api('/api/spadial');
+    const groups=s.nodes.filter(n=>n.type==='group');
+    $('#spadialInfo').textContent=`${groups.length} groups · ${s.nodes.filter(n=>n.type==='member').length} memberships`;
+    if(!groups.length){$('#spadialWrap').innerHTML='<div class="empty">No groups yet.</div>';return;}
+    const W=900,H=560,cx=W/2,cy=H/2,R=180;
+    const pos={};
+    groups.forEach((g,i)=>{const a=-Math.PI/2+i*2*Math.PI/groups.length;pos[g.id]={x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),a};});
+    let nodes='',edges='';
+    s.edges.forEach(e=>{
+      if(e.kind==='member'){
+        const g=pos[e.a];if(!g)return;const p=(e.b||'').split('');
+        const m=s.nodes.find(n=>n.id===e.b);if(!m)return;
+        const idx=s.nodes.filter(n=>n.type==='member'&&n.group===e.a).indexOf(m);
+        const total=Math.max(1,s.nodes.filter(n=>n.type==='member'&&n.group===e.a).length);
+        const ang=g.a+(idx-(total-1)/2)*0.26;const r=58;
+        pos[e.b]={x:g.x+r*Math.cos(ang),y:g.y+r*Math.sin(ang)};
+        edges+=`<line x1="${g.x}" y1="${g.y}" x2="${pos[e.b].x}" y2="${pos[e.b].y}" stroke="rgba(111,224,184,.18)" stroke-width="1"/>`;
+      }
+      if(e.kind==='fork'&&pos[e.a]&&pos[e.b]){
+        edges+=`<line x1="${pos[e.a].x}" y1="${pos[e.a].y}" x2="${pos[e.b].x}" y2="${pos[e.b].y}" stroke="rgba(232,192,122,.35)" stroke-dasharray="5 5" stroke-width="1.4"/>`;
+      }
+    });
+    groups.forEach(g=>{const p=pos[g.id];
+      nodes+=`<g class="node" data-gid="${esc(g.id)}"><circle cx="${p.x}" cy="${p.y}" r="7" fill="url(#ng)"/>
+        <text x="${p.x+11}" y="${p.y+4}">${esc(g.label.slice(0,26))}</text></g>`;});
+    s.nodes.filter(n=>n.type==='member').forEach(m=>{const p=pos[m.id];if(!p)return;
+      nodes+=`<circle cx="${p.x}" cy="${p.y}" r="2.6" fill="rgba(217,210,196,.7)"/>`;});
+    $('#spadialWrap').innerHTML=`<svg class="spadial" viewBox="0 0 ${W} ${H}">
+      <defs><radialGradient id="ng"><stop offset="0%" stop-color="#fff1cf"/><stop offset="100%" stop-color="#c99a3f"/></radialGradient></defs>
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.06)"/>
+      ${edges}${nodes}</svg>`;
+    $$('.node').forEach(n=>n.onclick=()=>{switchView('groups');openGroup(n.dataset.gid);});
+  }catch(e){toast(e.message);}
+}
+
+/* ---------------- identity / group ---------------- */
+$('#makeId').onclick=async()=>{try{const h=($('#handle').value||'').trim().toLowerCase();
+  if(!h){toast('enter a handle');return;}await api('/api/identity','POST',{handle:h});
+  $('#handle').value='';await refresh();toast('identity created');}catch(e){toast(e.message);}};
+$('#makeGroup').onclick=async()=>{try{
+  if(!handle()){toast('create an identity first');return;}
+  const name=$('#gname').value.trim();if(!name){toast('name required');return;}
+  const r=await api('/api/groups','POST',{handle:handle(),name,policy:{join:$('#gjoin').value}});
+  $('#gname').value='';await refresh();await openGroup(r.group.id);toast('group created');}catch(e){toast(e.message);}};
+$('#importFile').onchange=async ev=>{try{const f=ev.target.files[0];if(!f)return;
+  const bundle=JSON.parse(await f.text());const r=await api('/api/groups/import','POST',{bundle});
+  await refresh();await openGroup(r.group.id);toast('imported');}catch(e){toast(e.message);}};
+
+const _v=location.hash.slice(1);if(['groups','wire','solo','spadial','p2p'].includes(_v))switchView(_v);refresh().catch(e=>toast(e.message));
+</script>
+</body>
+</html>
