@@ -72,6 +72,12 @@ See `PUBLISH.md` and `SECURITY.md`. A published binary should be Authenticode
 signed, timestamped, SHA-256 hashed, and scanned before it is offered as trusted.
 Unsigned local builds will trigger SmartScreen.
 
+## Product page and manual
+
+- Product page: https://oroboroslabs-ai.github.io/anthropic/tacops.html
+- Full manual: `MANUAL.md`
+- Governance: `GOVERNANCE.md` · Contributions: `CONTRIBUTING.md` · CLA: `CLA.md`
+
 ## License
 
 AGPL-3.0. See `LICENSE` and `LICENSING.md`. Commercial licensing is available

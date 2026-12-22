@@ -85,7 +85,19 @@ The workflow builds Windows and Linux artifacts on the tag. Signing is a local o
 CI step that requires the certificate secrets; do not commit certificates or
 passwords.
 
-## 7. Do not publish yet
+## 7. Protect the branch
+
+After the first CI run:
+
+```powershell
+gh api --method PUT repos/oroboroslabs-ai/tacops/branches/master/protection `
+  -f required_status_checks='{"strict":true,"contexts":["test"]}' `
+  -f enforce_admins=true `
+  -f required_pull_request_reviews='{"required_approving_review_count":1,"dismiss_stale_reviews":true}' `
+  -f restrictions=null -f allow_force_pushes=false -f allow_deletions=false
+```
+
+## 8. Do not publish yet
 
 - `data/` is test data; remove it from the release.
 - OAuth callback/token exchange is not wired.

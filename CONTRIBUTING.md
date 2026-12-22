@@ -9,4 +9,4 @@ posting, and no credential collection.
 4. Do not commit `data/`, keys, tokens, build outputs, or personal information.
 5. Describe user-visible changes and update `TACOPS.md` if needed.
 
-By contributing you agree that your contribution is licensed under AGPL-3.0.
+By contributing you agree to `CLA.md`, the `GOVERNANCE.md` rules, and to credit the creator/Architect. The name and marks are reserved under `TRADEMARK.md`.
