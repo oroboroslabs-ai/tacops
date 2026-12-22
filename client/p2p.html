@@ -3,240 +3,273 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Commons · P2P</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23081218'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23f0c979' stroke-width='2.5'/%3E%3C/svg%3E">
+<title>TacOps P2P — Encrypted User to User</title>
+<meta name="description" content="TacOps P2P: room-code WebRTC chat with a session-local quad-layer HKDF hypercube and AES-256-GCM messages.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23070A0C'/%3E%3Cpath d='M8 24 16 7l8 17' fill='none' stroke='%23F4F3EF' stroke-width='2.4'/%3E%3Cpath d='M11 24h10' stroke='%23FF4500' stroke-width='2.4'/%3E%3C/svg%3E">
 <style>
-  :root{--text:#f4efe6;--dim:#9aa6a3;--line:rgba(255,255,255,.14);--mint:#6fe0b8;--bad:#ef8a70;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    background:radial-gradient(900px 600px at 10% -10%,#2a2317 0,rgba(18,58,68,0) 60%),
-      radial-gradient(800px 600px at 100% 0,#14231f 0,rgba(26,42,90,0) 55%),
-      radial-gradient(700px 700px at 50% 115%,#1b2340 0,rgba(12,58,51,0) 60%),
-      linear-gradient(160deg,#050b10,#081319 45%,#060b10);background-attachment:fixed}
-  .blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:.45;pointer-events:none;animation:drift 24s ease-in-out infinite alternate}
-  .b1{width:460px;height:460px;left:-140px;top:-100px;background:radial-gradient(circle,#e3b04b,transparent 65%)}
-  .b2{width:520px;height:520px;right:-200px;top:10%;background:radial-gradient(circle,#57c7a3,transparent 65%);animation-delay:-8s}
-  @keyframes drift{to{transform:translate3d(40px,50px,0) scale(1.1)}}
-  .grain{position:fixed;inset:0;pointer-events:none;opacity:.035;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .shell{position:relative;max-width:980px;margin:0 auto;padding:22px 18px 50px}
-  .glass{position:relative;border-radius:22px;border:1px solid var(--line);
-    background:linear-gradient(135deg,rgba(255,255,255,.085),rgba(255,255,255,.035));
-    box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22);
-    -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);overflow:hidden}
-  .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 32%,transparent 66%,rgba(255,255,255,.07))}
-  .glass::after{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent)}
-  header{display:flex;align-items:center;gap:12px;padding:14px 18px;margin-bottom:16px;border-radius:20px}
-  .logo{font-weight:750}.logo i{font-style:normal;color:var(--mint)}
-  .spacer{flex:1}
-  .pill{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(0,0,0,.18)}
-  .pill.ok{color:var(--mint);border-color:rgba(111,224,184,.35)}
-  .pill.bad{color:var(--bad);border-color:rgba(239,138,112,.35)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media(max-width:820px){.grid{grid-template-columns:1fr}}
-  .panel{padding:16px}
-  h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.16em;color:var(--dim);margin:0 0 10px}
-  textarea,input{width:100%;background:rgba(3,10,12,.45);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;outline:none}
-  textarea{resize:vertical;min-height:96px;font-family:var(--mono);font-size:12px}
-  input:focus,textarea:focus{border-color:rgba(111,224,184,.45);box-shadow:0 0 0 3px rgba(111,224,184,.12)}
-  button{border:1px solid var(--line);background:rgba(255,255,255,.055);color:var(--text);border-radius:12px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;transition:.16s}
-  button:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
-  button.primary{border-color:transparent;color:#171007;background:linear-gradient(160deg,#f7d488,#d9a441);box-shadow:0 10px 30px rgba(227,176,75,.25)}
-  button.ghost{background:transparent}
-  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .field{margin-bottom:9px}
-  label{font-size:11.5px;color:var(--dim)}
-  .msgs{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(0,0,0,.18)}
-  .m{padding:8px 11px;border-radius:13px;max-width:82%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
-  .m.me{margin-left:auto;background:linear-gradient(150deg,rgba(111,224,184,.14),rgba(111,224,184,.03));border-color:rgba(111,224,184,.22)}
-  .m .meta{font-size:10.5px;color:var(--dim);margin-bottom:2px}
-  .mono{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
-  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);margin:12px 0}
-  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(8px);background:rgba(12,22,26,.9);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:10px 16px;border-radius:13px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .pan{width:100%;accent-color:#e3b04b}
-.p2p-tag{font-size:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);border-radius:999px;padding:3px 8px}
-.p2p-tag.on{border-color:var(--pc,var(--ice));color:var(--pc,var(--ice));background:rgba(255,255,255,.07)}
-.mtags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
-.mtag{font-size:9px;border:1px solid var(--pc);color:var(--pc);border-radius:5px;padding:1px 4px}
+:root{
+  --ink:#08090B;--panel:#161719;--panel2:#1C1D20;--line:#34363A;--text:#D7DADC;--dim:#8A8D91;
+  --orange:#FF4500;--ice:#7193FF;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,system-ui,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(700px 500px at 75% 0%,rgba(255,69,0,.07),transparent 65%),#08090B;color:var(--text);font:14px/1.55 var(--sans);overflow-x:hidden}
+a{color:var(--ice);text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 18px;background:rgba(16,17,19,.96);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;color:var(--text);font-weight:700;letter-spacing:.1em;font-size:13px}
+.brand svg{width:24px;height:24px;color:var(--orange)}
+.brand em{font-style:normal;color:var(--dim);font-size:9px;letter-spacing:.15em;margin-left:4px}
+.top .pill{margin-left:auto}
+.pill{border:1px solid var(--line);border-radius:999px;padding:4px 9px;font:600 10px/1.4 var(--mono);letter-spacing:.06em;color:var(--dim);text-transform:uppercase;white-space:nowrap}
+.pill.ok{color:var(--orange);border-color:rgba(255,69,0,.45)}
+.pill.bad{color:#FF8A7A;border-color:rgba(255,138,122,.4)}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 20px 60px}
+.kicker{font:600 10px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--orange)}
+h1{font-size:clamp(36px,5vw,62px);line-height:.98;letter-spacing:-.04em;margin:9px 0 12px}
+h1 span{color:var(--ice)}
+.lede{max-width:700px;color:var(--dim);font-size:15px;line-height:1.65;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px}
+.card h2{font:600 10px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--text);padding:8px 13px;font-weight:700;font-size:12px}
+.btn:hover{background:#26282B}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.field label{font:600 9.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.field input{background:#0F1012;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--text);outline:none;letter-spacing:.12em;text-transform:uppercase}
+.field input:focus{border-color:var(--orange)}
+.note{color:var(--dim);font-size:11px;line-height:1.55;margin:10px 0 0}
+.keybox{font:10px/1.6 var(--mono);color:var(--dim);background:#0F1012;border:1px solid #25272A;border-radius:8px;padding:8px 10px;margin-top:10px;word-break:break-all}
+.keybox b{color:var(--text);font-weight:600}
+.room{display:none;margin-top:12px;padding:10px;border:1px dashed #4A3B33;border-radius:8px;background:rgba(255,69,0,.05)}
+.room.show{display:block}
+.room code{display:block;font:700 26px/1.2 var(--mono);letter-spacing:.22em;color:var(--orange);margin:4px 0 8px}
+.chat{padding:0;overflow:hidden;min-height:520px;display:flex;flex-direction:column}
+.chat-head{display:flex;align-items:center;gap:8px;padding:12px 15px;border-bottom:1px solid var(--line);background:#121316}
+.chat-head h2{margin:0;color:var(--text);font-size:12px;letter-spacing:.08em}
+.chat-head .pill{margin-left:auto}
+.msgs{flex:1;min-height:330px;max-height:52vh;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#0D0E10}
+.empty{color:var(--dim);text-align:center;font-size:12px;margin:auto;padding:30px}
+.m{max-width:78%;padding:8px 11px;border-radius:12px;background:#1B1D20;border:1px solid #2C2F33;font-size:13px;word-wrap:anywhere}
+.m.me{margin-left:auto;background:linear-gradient(150deg,rgba(255,69,0,.13),rgba(255,69,0,.04));border-color:rgba(255,69,0,.25)}
+.m .meta{font:9px/1.4 var(--mono);color:var(--dim);letter-spacing:.06em;margin-bottom:3px;text-transform:uppercase}
+.chat-foot{border-top:1px solid var(--line);padding:10px 12px;background:#121316}
+.composer{display:flex;gap:7px}
+.composer input{flex:1;background:#0F1012;border:1px solid var(--line);border-radius:999px;padding:10px 13px;color:var(--text);outline:none}
+.composer input:focus{border-color:var(--orange)}
+.safety{font:9px/1.5 var(--mono);color:var(--dim);letter-spacing:.04em;margin-top:7px;display:flex;gap:9px;flex-wrap:wrap}
+.safety b{color:var(--ice);font-weight:600}
+.turn{margin-top:10px;border-top:1px solid #25272A;padding-top:9px}
+.turn summary{cursor:pointer;color:var(--dim);font:10px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.chat{min-height:440px}.msgs{max-height:50vh}}
 </style>
 </head>
 <body>
-<div class="blob b1"></div><div class="blob b2"></div><div class="grain"></div>
-<div class="shell">
-  <header class="glass">
-    <div class="logo">Commons<i>.</i> P2P</div>
-    <span class="pill" id="status">not connected</span>
-    <div class="spacer"></div>
-    <a href="/" style="color:var(--dim);font-size:13px;text-decoration:none">← lobby</a>
-  </header>
-
+<header class="top">
+  <a class="brand" href="/tacops"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="10" stroke-dasharray="200 26" transform="rotate(-118 50 50)"/><path d="M37 68 50 32l13 36M42 57h16" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></svg>TACOPS <em>P2P</em></a>
+  <span class="pill" id="netPill">offline</span>
+  <a class="pill" href="/tacops" style="margin-left:0">Dashboard</a>
+</header>
+<main class="wrap">
+  <div class="kicker">P2P · USER TO USER · SESSION-LOCAL HYPERCUBE</div>
+  <h1>Key to key.<br><span>Not account to account.</span></h1>
+  <p class="lede">A room-code WebRTC chat with its own four-layer HKDF schedule. The key is derived session-locally from ECDH and never stored on the server. Messages are AES-256-GCM.</p>
   <div class="grid">
-    <section class="panel glass">
-      <h2>Connect — one code each way</h2>
-      <p class="mono">No relay, no signaling server. Host makes an offer, guest answers, host pastes the answer.</p>
-      <div class="divider"></div>
-      <div class="row"><button id="hostBtn" class="primary">Host: create offer</button>
-        <button id="guestBtn" class="ghost">Guest: answer an offer</button></div>
-      <div class="field" style="margin-top:10px"><label>Your code</label><textarea id="localSdp" readonly placeholder="your offer/answer appears here"></textarea></div>
-      <div class="row"><button id="copyLocal" class="ghost">Copy your code</button></div>
-      <div class="field" style="margin-top:10px"><label>Their code</label><textarea id="remoteSdp" placeholder="paste their code"></textarea></div>
-      <button id="connectBtn" class="primary">Connect</button>
-      <p class="mono" id="hint" style="margin-top:8px"></p>
+    <section class="card">
+      <h2>Connection</h2>
+      <div class="row"><button class="btn primary" id="createBtn">Create room</button><button class="btn" id="copyLinkBtn" disabled>Copy link</button></div>
+      <div class="field"><label>Join a room</label><input id="joinCode" placeholder="ABC123" maxlength="6" autocomplete="off"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="joinBtn">Join room</button><button class="btn" id="resetBtn">Reset</button></div>
+      <div class="room" id="roomBox"><span class="note">Share this room code</span><code id="roomCode">------</code><span class="note">The other person opens <b>P2P</b> and joins. No key entry.</span></div>
+      <div class="keybox">Your key <b id="myKey">generating…</b><br>Quad-layer schedule <b>ECDH P-256 → HKDF-SHA256 ×4 → AES-256-GCM</b></div>
+      <p class="note">LAN + public STUN for NAT traversal. Add a TURN relay if both peers are behind strict NATs. Room signaling is local to this server and expires in 15 minutes.</p>
+      <details class="turn"><summary>TURN relay (optional)</summary>
+        <div class="field"><label>TURN URL</label><input id="turnUrl" placeholder="turn:host:3478" autocomplete="off"></div>
+        <div class="row" style="margin-top:6px"><input id="turnUser" placeholder="username" style="flex:1;background:#0F1012;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text)"><input id="turnPass" type="password" placeholder="password" style="flex:1;background:#0F1012;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text)"></div>
+        <button class="btn" id="turnSave" style="margin-top:7px">Save TURN</button>
+      </details>
     </section>
-
-    <section class="panel glass">
-      <h2>Chat + voice</h2>
-      <div class="msgs" id="msgs"><div class="mono">Connected chat appears here.</div></div>
-      <div class="row" id="p2pTags" style="margin-top:8px" aria-label="Mark message for platform"></div>
-      <div class="row" style="margin-top:8px">
-        <input id="chatInput" class="grow" placeholder="message" style="flex:1">
-        <button id="sendBtn" class="primary">Send</button>
+    <section class="card chat">
+      <div class="chat-head"><h2>P2P chat</h2><span class="pill" id="keyPill">waiting for key</span></div>
+      <div class="msgs" id="msgs"><div class="empty">Create or join a room. Chat unlocks after the key exchange.</div></div>
+      <div class="chat-foot">
+        <div class="composer"><input id="chatInput" placeholder="Encrypted message" disabled autocomplete="off"><button class="btn primary" id="sendBtn" disabled>Send</button></div>
+        <div class="safety"><span>Safety code <b id="safety">—</b></span><span>Session <b id="session">—</b></span></div>
       </div>
-      <div class="divider"></div>
-      <div class="row">
-        <button id="voiceBtn" class="ghost">Start voice</button>
-        <button id="muteBtn" class="ghost" disabled>Mute</button>
-        <span class="mono" id="voiceState">mic off</span>
-      </div>
-      <div class="field" style="margin-top:8px"><label>Spatial pan <span class="mono" id="panVal">0.00</span></label>
-        <input id="pan" class="pan" type="range" min="-1" max="1" step="0.01" value="0"></div>
-      <audio id="remoteAudio" autoplay playsinline></audio>
     </section>
   </div>
-</div>
-<div class="toast" id="toast"></div>
-
+</main>
 <script>
-const $ = s => document.querySelector(s);
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
-function status(t,ok){$('#status').textContent=t;$('#status').className='pill '+(ok?'ok':'bad');}
-const P2P_COLOR={facebook:'#1877F2',x:'#F4F3EF',google:'#EA4335',reddit:'#FF4500',youtube:'#FF0000',instagram:'#E1306C',linkedin:'#0A66C2',tiktok:'#25F4EE'};
-const P2P_MARK={facebook:'f',x:'X',google:'G',reddit:'r',youtube:'▶',instagram:'ig',linkedin:'in',tiktok:'tt'};
-let p2pSelected=new Set((()=>{try{return JSON.parse(localStorage.getItem('tacops.p2p.platforms')||'[]')}catch{return[]}})());
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function renderP2PTags(){
-  const el=$('#p2pTags'); if(!el)return;
-  el.innerHTML=[...Object.keys(P2P_COLOR)].map(id=>`<button class="p2p-tag ${p2pSelected.has(id)?'on':''}" data-p2p="${id}" style="--pc:${P2P_COLOR[id]}">${id.toUpperCase()}</button>`).join('');
-  [...el.querySelectorAll('[data-p2p]')].forEach(b=>b.onclick=()=>{const id=b.dataset.p2p;p2pSelected.has(id)?p2pSelected.delete(id):p2pSelected.add(id);try{localStorage.setItem('tacops.p2p.platforms',JSON.stringify([...p2pSelected]))}catch{}renderP2PTags();});
-}
-function addMsg(text,me=false,platforms=[]){
-  const d=document.createElement('div');d.className='m'+(me?' me':'');
-  const time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  const tags=platforms.map(id=>`<span class="mtag" style="--pc:${P2P_COLOR[id]||'#D3E2EE'}">${P2P_MARK[id]||id}</span>`).join('');
-  d.innerHTML=`<div class="meta">${me?'you':'peer'} · ${time}</div>${tags?`<div class="mtags">${tags}</div>`:''}<div>${esc(text)}</div>`;
-  $('#msgs').appendChild(d);$('#msgs').scrollTop=1e9;
-}
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=+$/, "");
+  const ub64 = (s) => Uint8Array.from(atob(s + "=".repeat((-s.length) % 4)), (c) => c.charCodeAt(0));
+  let pc = null, dc = null, priv = null, myJwk = null, peerJwk = null;
+  let chatKey = null, room = null, keySent = false, seq = 0, role = null, poll = null;
+  const roomFromUrl = new URL(location.href).searchParams.get("room");
+  if (roomFromUrl) $("#joinCode").value = roomFromUrl.toUpperCase();
 
-let pc=null, dc=null, localStream=null, remoteStream=null, audioCtx=null, panner=null, srcNode=null, muted=false;
-const ICE=[]; // LAN only by default; add {urls:'stun:...'} if needed
-
-function newPC(){
-  pc=new RTCPeerConnection({iceServers:ICE});
-  pc.oniceconnectionstatechange=()=>{
-    const s=pc.iceConnectionState;
-    status(s, s==='connected'||s==='completed');
-    if(s==='failed'||s==='disconnected') toast('connection '+s);
+  function toast(msg) {
+    let t = $("#toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#24262A;border:1px solid #3A3D42;border-radius:9px;padding:8px 13px;color:#D7DADC;font:12px/1.4 var(--sans);z-index:50;opacity:0;transition:.2s"; document.body.appendChild(t); }
+    t.textContent = msg; t.style.opacity = "1";
+    clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.opacity = "0"; }, 2800);
+  }
+  function setNet(t, ok = true) { $("#netPill").textContent = t; $("#netPill").className = "pill " + (ok ? "ok" : "bad"); }
+  function setKey(t, ok = true) { $("#keyPill").textContent = t; $("#keyPill").className = "pill " + (ok ? "ok" : "bad"); }
+  function addMsg(text, me = false, meta = "") {
+    const box = $("#msgs");
+    const empty = box.querySelector(".empty"); if (empty) empty.remove();
+    const d = document.createElement("div"); d.className = "m" + (me ? " me" : "");
+    d.innerHTML = `<div class="meta">${me ? "you" : "peer"}${meta ? " · " + meta : ""}</div>${String(text).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}`;
+    box.appendChild(d); box.scrollTop = 1e9;
+  }
+  const savedTurn = (() => { try { return JSON.parse(localStorage.getItem("tacops.p2p.turn") || "null"); } catch { return null; } })();
+  if (savedTurn) { $("#turnUrl").value = savedTurn.url || ""; $("#turnUser").value = savedTurn.user || ""; $("#turnPass").value = savedTurn.pass || ""; }
+  $("#turnSave").onclick = () => {
+    const t = {url:$("#turnUrl").value.trim(), user:$("#turnUser").value.trim(), pass:$("#turnPass").value};
+    try { localStorage.setItem("tacops.p2p.turn", JSON.stringify(t)); toast(t.url ? "TURN saved" : "TURN cleared"); } catch {}
   };
-  pc.ondatachannel=e=>bindDC(e.channel);
-  pc.ontrack=e=>{
-    remoteStream=e.streams[0]||new MediaStream([e.track]);
-    $('#remoteAudio').srcObject=remoteStream;
-    setupPan();
-    status('connected',true);
-  };
-  if(localStream) for(const t of localStream.getTracks()) pc.addTrack(t,localStream);
-  return pc;
-}
-
-async function iceComplete(p){
-  if(p.iceGatheringState==='complete') return;
-  await new Promise(res=>{
-    const done=()=>{if(p.iceGatheringState==='complete'){p.removeEventListener('icegatheringstatechange',done);res();}};
-    p.addEventListener('icegatheringstatechange',done);
-    setTimeout(res,3500);
-  });
-}
-
-function bindDC(ch){
-  dc=ch;dc.onopen=()=>{status('connected',true);toast('data channel open');};
-  dc.onmessage=e=>{let d=String(e.data);try{const o=JSON.parse(d);if(o&&o.t==='msg'){addMsg(o.text,false,o.platforms||[]);return;}}catch{}addMsg(d,false);};
-  dc.onclose=()=>status('closed',false);
-}
-
-$('#hostBtn').onclick=async()=>{
-  try{
-    newPC();bindDC(pc.createDataChannel('chat'));
-    const offer=await pc.createOffer();await pc.setLocalDescription(offer);
-    await iceComplete(pc);
-    $('#localSdp').value=pc.localDescription.sdp;
-    $('#hint').textContent='Send your code to the guest, then paste their answer below and press Connect.';
-    status('offer ready',true);
-  }catch(e){toast(e.message);}
-};
-$('#guestBtn').onclick=async()=>{
-  try{
-    const offer=$('#remoteSdp').value.trim();
-    if(!offer){toast('paste the host offer first');return;}
-    newPC();await pc.setRemoteDescription({type:'offer',sdp:offer});
-    const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
-    await iceComplete(pc);
-    $('#localSdp').value=pc.localDescription.sdp;
-    $('#hint').textContent='Send this answer back to the host.';
-    status('answer ready',true);
-  }catch(e){toast(e.message);}
-};
-$('#connectBtn').onclick=async()=>{
-  try{
-    const sdp=$('#remoteSdp').value.trim();if(!sdp){toast('paste their code');return;}
-    if(!pc){toast('host: create an offer first');return;}
-    if(pc.localDescription && pc.localDescription.type==='answer'){
-      toast('guest: just send your answer back — no connect needed');return;
+  async function initCrypto() {
+    const kp = await crypto.subtle.generateKey({name:"ECDH", namedCurve:"P-256"}, false, ["deriveBits","deriveKey"]);
+    priv = kp.privateKey; myJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+    const h = await crypto.subtle.digest("SHA-256", enc.encode(myJwk.x + "." + myJwk.y));
+    $("#myKey").textContent = [...new Uint8Array(h)].slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("") + "…";
+  }
+  async function derive(peer) {
+    peerJwk = peer;
+    const key = await crypto.subtle.importKey("jwk", peer, {name:"ECDH", namedCurve:"P-256"}, false, []);
+    let material = await crypto.subtle.deriveBits({name:"ECDH", public:key}, priv, 256);
+    const salt = enc.encode("tacops-p2p-hypercube-v1");
+    for (let n = 1; n <= 4; n++) {
+      const base = await crypto.subtle.importKey("raw", material, "HKDF", false, ["deriveBits"]);
+      material = await crypto.subtle.deriveBits({name:"HKDF", hash:"SHA-256", salt, info:enc.encode(`tacops-p2p-hypercube/layer-${n}`)}, base, 256);
     }
-    await pc.setRemoteDescription({type:'answer',sdp});
-    status('connecting…',false);
-  }catch(e){toast(e.message);}
-};
-$('#copyLocal').onclick=async()=>{try{await navigator.clipboard.writeText($('#localSdp').value);toast('copied');}catch{toast('select and copy');}};
-
-renderP2PTags();
-  $('#sendBtn').onclick=sendMsg;
-$('#chatInput').onkeydown=e=>{if(e.key==='Enter')sendMsg();};
-function sendMsg(){
-  const v=$('#chatInput').value.trim();if(!v)return;
-  if(!dc||dc.readyState!=='open'){toast('not connected');return;}
-  const payload=JSON.stringify({t:'msg',text:v,platforms:[...p2pSelected]});
-  dc.send(payload);addMsg(v,true,[...p2pSelected]);$('#chatInput').value='';
-}
-
-$('#voiceBtn').onclick=async()=>{
-  try{
-    if(!navigator.mediaDevices?.getUserMedia) throw new Error('mic unavailable');
-    localStream=await navigator.mediaDevices.getUserMedia({audio:true});
-    if(!pc) newPC();
-    for(const t of localStream.getTracks()) pc.addTrack(t,localStream);
-    $('#voiceState').textContent='mic on';
-    $('#muteBtn').disabled=false;
-    toast('voice added');
-  }catch(e){toast(e.message);}
-};
-function setupPan(){
-  if(!remoteStream) return;
-  try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    srcNode=audioCtx.createMediaStreamSource(remoteStream);
-    panner=audioCtx.createStereoPanner();
-    srcNode.connect(panner).connect(audioCtx.destination);
-  }catch(e){/* audio element still plays */}
-}
-$('#pan').oninput=e=>{const v=+e.target.value;$('#panVal').textContent=v.toFixed(2);if(panner)panner.pan.value=v;};
-$('#muteBtn').onclick=()=>{
-  if(!localStream)return;muted=!muted;
-  for(const t of localStream.getAudioTracks()) t.enabled=!muted;
-  $('#muteBtn').textContent=muted?'Unmute':'Mute';
-  $('#voiceState').textContent=muted?'mic muted':'mic on';
-};
+    chatKey = await crypto.subtle.importKey("raw", material, {name:"AES-GCM"}, false, ["encrypt","decrypt"]);
+    const parts = [myJwk.x, myJwk.y, peer.x, peer.y].sort();
+    const sh = await crypto.subtle.digest("SHA-256", enc.encode(parts.join(".")));
+    $("#safety").textContent = [...new Uint8Array(sh)].slice(0, 6).map(b => b.toString(16).padStart(2, "0")).join(" ").toUpperCase();
+    $("#session").textContent = room || "—";
+    setKey("quad-layer key ready");
+    $("#chatInput").disabled = false; $("#sendBtn").disabled = false;
+    addMsg("Key exchange complete. This session has its own quad-layer hypercube.", false, "system");
+  }
+  function sendObj(o) { if (dc && dc.readyState === "open") dc.send(JSON.stringify(o)); }
+  function sendKey() { if (dc && dc.readyState === "open" && !keySent) { keySent = true; sendObj({t:"key", jwk:myJwk}); } }
+  function bindChannel(ch) {
+    dc = ch;
+    dc.onopen = () => { setNet("connected"); sendKey(); if (peerJwk) derive(peerJwk); };
+    dc.onmessage = async (e) => {
+      let o; try { o = JSON.parse(e.data); } catch { return; }
+      if (o.t === "key" && o.jwk) { await derive(o.jwk); sendKey(); return; }
+      if (o.t === "msg" && chatKey) {
+        try {
+          const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64(o.iv), additionalData:enc.encode(`p2p:${room}:${o.seq}`)}, chatKey, ub64(o.ct));
+          addMsg(dec.decode(pt), false, "encrypted");
+        } catch { addMsg("[unable to decrypt]", false, "error"); }
+      }
+    };
+    dc.onclose = () => { setNet("closed", false); setKey("disconnected", false); $("#chatInput").disabled = true; $("#sendBtn").disabled = true; };
+  }
+  function newPC() {
+    const ice = [{urls:"stun:stun.l.google.com:19302"}];
+    let turn = null; try { turn = JSON.parse(localStorage.getItem("tacops.p2p.turn") || "null"); } catch {}
+    if (turn && turn.url) ice.push({urls:turn.url, username:turn.user || "", credential:turn.pass || ""});
+    pc = new RTCPeerConnection({iceServers:ice});
+    pc.onconnectionstatechange = () => {
+      setNet(pc.connectionState, pc.connectionState === "connected");
+      if (pc.connectionState === "failed") {
+        setKey("ICE failed — allow UDP or add TURN", false);
+        toast("ICE failed. Check firewall/UDP, or add a TURN relay below.");
+      }
+    };
+    pc.ondatachannel = (e) => bindChannel(e.channel);
+    return pc;
+  }
+  async function iceComplete() {
+    if (pc.iceGatheringState === "complete") return;
+    await new Promise((resolve) => {
+      const t = setTimeout(resolve, 4000);
+      pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); resolve(); } };
+    });
+  }
+  async function api(path, opt = {}) {
+    const r = await fetch(path, {headers:{"Content-Type":"application/json"}, ...opt});
+    const d = await r.json().catch(() => ({ok:false,error:"bad response"}));
+    if (!r.ok || d.ok === false) throw new Error(d.error || `HTTP ${r.status}`);
+    return d;
+  }
+  async function createRoom() {
+    try {
+      setNet("creating");
+      const d = await api("/api/p2p/rooms", {method:"POST", body:"{}"});
+      room = d.room; role = "host";
+      $("#roomCode").textContent = room; $("#roomBox").classList.add("show");
+      $("#copyLinkBtn").disabled = false;
+      addMsg(`Room ${room} created. Waiting for a peer.`, false, "system");
+      newPC(); bindChannel(pc.createDataChannel("chat"));
+      const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await iceComplete();
+      await api(`/api/p2p/rooms/${room}/offer`, {method:"POST", body:JSON.stringify({sdp:pc.localDescription})});
+      setNet("waiting for peer");
+      poll = setInterval(async () => {
+        try {
+          const s = await api(`/api/p2p/rooms/${room}`);
+          if (s.answer) { clearInterval(poll); poll = null; await pc.setRemoteDescription(s.answer); setNet("connecting"); }
+        } catch {}
+      }, 1200);
+    } catch (e) { toast(e.message); setNet("error", false); }
+  }
+  async function joinRoom() {
+    const code = ($("#joinCode").value || "").trim().toUpperCase();
+    if (!/^[A-Z2-9]{6}$/.test(code)) return toast("Enter the 6-character room code");
+    try {
+      setNet("joining");
+      const s = await api(`/api/p2p/rooms/${code}`);
+      if (!s.offer) return toast("That room has no offer yet");
+      room = code; role = "guest";
+      $("#roomCode").textContent = room; $("#roomBox").classList.add("show");
+      newPC();
+      await pc.setRemoteDescription(s.offer);
+      const answer = await pc.createAnswer(); await pc.setLocalDescription(answer); await iceComplete();
+      await api(`/api/p2p/rooms/${room}/answer`, {method:"POST", body:JSON.stringify({sdp:pc.localDescription})});
+      setNet("connecting");
+    } catch (e) { toast(e.message); setNet("error", false); }
+  }
+  async function sendMsg() {
+    const text = ($("#chatInput").value || "").trim();
+    if (!text || !chatKey || !dc || dc.readyState !== "open") return;
+    seq++;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv, additionalData:enc.encode(`p2p:${room}:${seq}`)}, chatKey, enc.encode(text));
+    sendObj({t:"msg", seq, iv:b64(iv), ct:b64(ct)});
+    addMsg(text, true, "encrypted");
+    $("#chatInput").value = "";
+  }
+  function reset() {
+    if (poll) clearInterval(poll); poll = null;
+    if (dc) try { dc.close(); } catch {}
+    if (pc) try { pc.close(); } catch {}
+    pc = dc = chatKey = peerJwk = null; keySent = false; seq = 0; room = null;
+    $("#msgs").innerHTML = '<div class="empty">Create or join a room. Chat unlocks after the key exchange.</div>';
+    $("#roomBox").classList.remove("show"); $("#copyLinkBtn").disabled = true;
+    $("#chatInput").disabled = true; $("#sendBtn").disabled = true;
+    setKey("waiting for key"); setNet("offline"); $("#safety").textContent = "—"; $("#session").textContent = "—";
+  }
+  $("#createBtn").onclick = createRoom;
+  $("#joinBtn").onclick = joinRoom;
+  $("#resetBtn").onclick = reset;
+  $("#sendBtn").onclick = sendMsg;
+  $("#chatInput").onkeydown = (e) => { if (e.key === "Enter") sendMsg(); };
+  $("#copyLinkBtn").onclick = () => { if (!room) return; const u = `${location.origin}/p2p?room=${room}`; navigator.clipboard.writeText(u).then(() => toast("Room link copied")); };
+  initCrypto().catch((e) => { toast("WebCrypto unavailable: " + e.message); setKey("crypto error", false); });
+})();
 </script>
 </body>
 </html>

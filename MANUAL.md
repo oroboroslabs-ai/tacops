@@ -144,9 +144,19 @@ deleted.
   the platform.
 - The signed event carries the platform marks as metadata.
 
-The vault algorithm is X25519 key exchange, a four-layer HKDF schedule, and
-AES-256-GCM. The local prototype keeps the group key on the server so it can wrap
-it for new members; harden this before remote hosting.
+The group key is protected in three layers:
+
+1. **OS keystore** — DPAPI on Windows (user-bound) or a `0600` master-key file on Linux.
+2. **Vault at rest** — the group key is sealed with the master key in `vault.json`; no plaintext group key is stored.
+3. **Member wrap** — X25519 ephemeral exchange + four-layer HKDF-SHA256 + AES-256-GCM wraps the group key to each member.
+
+The server must decrypt the key at runtime to serve the local app. This protects
+against disk theft and relay readers, not a compromised user session.
+
+**Rotation:** the vault carries an epoch. Use **Rotate group key** or leave a group;
+the next key is wrapped only to current members. Old epochs are retained for
+history; a removed member can still read old posts they already had, but not
+future posts.
 
 ## 11. Native posting and OAuth
 
@@ -174,9 +184,17 @@ The **Shorts** filter shows TikTok and YouTube Shorts.
 
 ## 13. P2P
 
-`/p2p` is a browser-to-browser WebRTC chat with a platform-mark selector. Messages
-carry `{t:"msg", text, platforms:[…]}`; marks are visible on receipt. It is a
-local/LAN tool; add STUN/TURN and encryption review before remote use.
+`/p2p` is a room-code WebRTC chat. The host creates a 6-character room, the guest
+joins the code, and the server only relays SDP; messages never touch the server.
+
+Each session generates an ECDH P-256 keypair, exchanges public keys over the data
+channel, and derives its own **quad-layer HKDF-SHA256 session hypercube**. Messages
+are AES-256-GCM with a per-message nonce and room/sequence AAD. The UI shows a
+safety code.
+
+Default ICE uses LAN host candidates plus public STUN. Add a TURN relay in the
+optional panel for strict NATs; there is no bundled TURN server. Headless/browser
+ICE can fail when UDP/firewall is blocked.
 
 ## 14. Data and backup
 
