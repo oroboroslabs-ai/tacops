@@ -28,7 +28,7 @@ The existing Commons client remains at `/`; the relay remains optional at `:8899
 - **Group vault** — the group key is sealed at rest by an OS-protected master key
   (DPAPI/0600) and wrapped to each member with X25519, a four-layer HKDF schedule,
   and AES-256-GCM. Epoch rotation is manual and on leave.
-- **P2P** — room-code WebRTC; each session derives its own quad-layer HKDF key.
+- **P2P (beta)** — room-code WebRTC; each session derives its own quad-layer HKDF key. Manual: `P2P-MANUAL.md`.
 
 ## Platforms
 

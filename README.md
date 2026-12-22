@@ -60,7 +60,7 @@ Outputs `dist/TacOps-linux-x64.tar.gz` and `dist/SHA256SUMS.txt`.
 - Local encrypted posts with X25519/HKDF×4/AES-256-GCM group keys.
 - Platform marks for local posts; optional native composer.
 - Inline native players for **TikTok, YouTube, and Google Drive**.
-- **P2P** room-code WebRTC chat with a session-local quad-layer HKDF key.
+- **P2P (beta)** room-code WebRTC chat with a session-local quad-layer HKDF key.
 - **Key rotation** manually and on leave; group keys sealed at rest.
 - Shorts filter for TikTok and YouTube Shorts.
 
