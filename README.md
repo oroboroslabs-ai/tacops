@@ -80,8 +80,9 @@ Unsigned local builds will trigger SmartScreen.
 
 ## License
 
-AGPL-3.0. See `LICENSE` and `LICENSING.md`. Commercial licensing is available
-separately.
+AGPL-3.0-only. See `LICENSE`, `NOTICE`, and `LICENSING.md`. Commercial or
+closed-source use requires AGPL compliance or a separate written licence.
+The name and marks are reserved under `TRADEMARK.md`.
 
 ## Repository layout
 

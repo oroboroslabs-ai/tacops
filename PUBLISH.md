@@ -20,9 +20,9 @@ git status --short
 
 ## 2. Licence
 
-`LICENSE` is AGPL-3.0. `LICENSING.md` records the commercial-licence option.
-Do not describe the project as “open source” under a noncommercial licence; AGPL
-is the OSI open-source path used here.
+`LICENSE` is AGPL-3.0-only. `NOTICE`, `COPYRIGHT`, `LICENSING.md`, `CLA.md`, and
+`TRADEMARK.md` complete the notice. Do not describe the project as “open source”
+under a noncommercial licence; AGPL is the OSI open-source path used here.
 
 ## 3. Build the artifacts
 
