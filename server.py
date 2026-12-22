@@ -9,7 +9,10 @@ import ipaddress
 import json
 import os
 import re
+import secrets
 import socket
+import threading
+import time
 import sys
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,11 +21,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from commons import core as C
 from commons import vault as V
+from commons.keystore import MasterKey
 from commons.store import Store
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("COMMONS_DATA", ROOT / "data"))
 STORE = Store(str(DATA))
+KEYSTORE = MasterKey(DATA)
 HOST = os.environ.get("COMMONS_HOST", "127.0.0.1")
 PORT = int(os.environ.get("COMMONS_PORT", "8898"))
 RELAY_DEFAULT = os.environ.get("COMMONS_RELAY", "http://127.0.0.1:8899")
@@ -70,6 +75,9 @@ MAX_BODY = 2 * 1024 * 1024
 GID = re.compile(r"^g1_[0-9a-f]{24}$")
 ROUTE = re.compile(r"^/api/groups/(g1_[0-9a-f]{24})(?:/([a-z]+))?$")
 RELAY_ROUTE = re.compile(r"^/api/groups/(g1_[0-9a-f]{24})/relay/(publish|sync)$")
+P2P_ROUTE = re.compile(r"^/api/p2p/rooms(?:/([A-Z2-9]{6}))?(?:/(offer|answer))?$")
+P2P_ROOMS = {}
+P2P_LOCK = threading.Lock()
 
 SOLO = DATA / "solo"
 SOLO.mkdir(parents=True, exist_ok=True)
@@ -165,19 +173,53 @@ def ensure_vault_identity(ident: dict) -> dict:
     return ident
 
 
+def load_vault(gid: str) -> dict:
+    vault = STORE.load_vault(gid)
+    if vault.get("key"):
+        epoch = int(vault.get("epoch", 1))
+        vault["key_sealed"] = KEYSTORE.seal(V.b64d(vault["key"]), f"vault:{gid}:{epoch}")
+        vault.pop("key", None)
+        STORE.save_vault(gid, vault)
+    return vault
+
+
+def group_key(gid: str, vault: dict, epoch: int | None = None) -> bytes | None:
+    ep = int(epoch or vault.get("epoch", 1))
+    if ep == int(vault.get("epoch", 1)):
+        sealed = vault.get("key_sealed")
+    else:
+        sealed = (vault.get("old_keys") or {}).get(str(ep))
+    if not sealed:
+        return None
+    return KEYSTORE.open(sealed, f"vault:{gid}:{ep}")
+
+
+def _idents_by_pub() -> dict:
+    out = {}
+    for row in STORE.list_identities():
+        try:
+            ident = STORE.load_identity(row["handle"])
+            out[ident["public"]] = ident
+        except Exception:
+            pass
+    return out
+
+
 def vault_public(vault: dict) -> dict:
     if not vault:
-        return {"ready": False, "alg": V.ALG, "members": 0}
-    return {"ready": True, "v": vault.get("v", 1), "alg": vault.get("alg", V.ALG),
-            "epoch": vault.get("epoch", 1), "fingerprint": vault.get("fingerprint", ""),
-            "created": vault.get("created", ""),
+        return {"ready": False, "alg": V.ALG, "members": 0, "epoch": 0}
+    return {"ready": bool(vault.get("key_sealed")), "v": vault.get("v", 1),
+            "alg": vault.get("alg", V.ALG), "epoch": vault.get("epoch", 1),
+            "fingerprint": vault.get("fingerprint", ""),
+            "created": vault.get("created", ""), "rotated": vault.get("rotated", ""),
             "members": len(vault.get("wrapped") or {})}
 
 
 def new_group_vault(gid: str, ident: dict) -> dict:
     ensure_vault_identity(ident)
     key = os.urandom(32)
-    vault = {"v": 1, "alg": V.ALG, "epoch": 1, "key": V.b64e(key),
+    vault = {"v": 1, "alg": V.ALG, "epoch": 1,
+             "key_sealed": KEYSTORE.seal(key, f"vault:{gid}:1"),
              "fingerprint": V.fingerprint(key), "created": C.now(),
              "wrapped": {ident["public"]: V.wrap_key(ident["x25519_public"], key, gid)}}
     STORE.save_vault(gid, vault)
@@ -185,12 +227,14 @@ def new_group_vault(gid: str, ident: dict) -> dict:
 
 
 def add_member_to_vault(gid: str, ident: dict) -> dict:
-    vault = STORE.load_vault(gid)
-    if not vault or not vault.get("key"):
+    vault = load_vault(gid)
+    if not vault or not vault.get("key_sealed"):
         return vault
     ensure_vault_identity(ident)
     if ident["public"] not in (vault.get("wrapped") or {}):
-        key = V.b64d(vault["key"])
+        key = group_key(gid, vault)
+        if not key:
+            return vault
         vault.setdefault("wrapped", {})[ident["public"]] = V.wrap_key(
             ident["x25519_public"], key, gid)
         STORE.save_vault(gid, vault)
@@ -198,16 +242,10 @@ def add_member_to_vault(gid: str, ident: dict) -> dict:
 
 
 def ensure_group_vault(gid: str, group: dict, events: list[dict]) -> dict:
-    vault = STORE.load_vault(gid)
-    if vault.get("key"):
+    vault = load_vault(gid)
+    if vault.get("key_sealed"):
         return vault
-    ids = []
-    for row in STORE.list_identities():
-        try:
-            ids.append(STORE.load_identity(row["handle"]))
-        except Exception:
-            pass
-    by_pub = {i["public"]: i for i in ids}
+    by_pub = _idents_by_pub()
     members = sorted(C.members(events)) or [group.get("creator")]
     creator = by_pub.get(group.get("creator")) or next(iter(by_pub.values()), None)
     if not creator:
@@ -221,22 +259,56 @@ def ensure_group_vault(gid: str, group: dict, events: list[dict]) -> dict:
             continue
         ensure_vault_identity(ident)
         wrapped[pub] = V.wrap_key(ident["x25519_public"], key, gid)
-    vault = {"v": 1, "alg": V.ALG, "epoch": 1, "key": V.b64e(key),
+    vault = {"v": 1, "alg": V.ALG, "epoch": 1,
+             "key_sealed": KEYSTORE.seal(key, f"vault:{gid}:1"),
              "fingerprint": V.fingerprint(key), "created": C.now(),
              "wrapped": wrapped}
     STORE.save_vault(gid, vault)
     return vault
 
 
+def rotate_vault(gid: str, group: dict, events: list[dict], reason: str = "manual") -> dict:
+    vault = load_vault(gid)
+    if not vault.get("key_sealed"):
+        vault = ensure_group_vault(gid, group, events)
+    if not vault.get("key_sealed"):
+        return vault
+    old_epoch = int(vault.get("epoch", 1))
+    vault.setdefault("old_keys", {})[str(old_epoch)] = vault["key_sealed"]
+    if vault.get("wrapped"):
+        vault.setdefault("old_wrapped", {})[str(old_epoch)] = vault["wrapped"]
+    new_key = os.urandom(32)
+    epoch = old_epoch + 1
+    by_pub = _idents_by_pub()
+    members = sorted(C.members(events)) or [group.get("creator")]
+    wrapped = {}
+    for pub in members:
+        ident = by_pub.get(pub)
+        if not ident:
+            continue
+        ensure_vault_identity(ident)
+        wrapped[pub] = V.wrap_key(ident["x25519_public"], new_key, gid)
+    vault.update({"epoch": epoch,
+                  "key_sealed": KEYSTORE.seal(new_key, f"vault:{gid}:{epoch}"),
+                  "fingerprint": V.fingerprint(new_key), "wrapped": wrapped,
+                  "rotated": C.now(), "last_reason": reason})
+    STORE.save_vault(gid, vault)
+    return vault
+
+
 def client_events(gid: str, events: list[dict]) -> list[dict]:
-    vault = STORE.load_vault(gid)
-    key = V.b64d(vault["key"]) if vault.get("key") else None
+    vault = load_vault(gid)
+    keys = {}
     out = []
     for raw in events:
         ev = copy.deepcopy(raw)
         payload = ev.get("payload") or {}
         if ev.get("type") == "post" and payload.get("cipher"):
             payload["encrypted"] = True
+            epoch = int(payload.get("epoch", 1))
+            if epoch not in keys:
+                keys[epoch] = group_key(gid, vault, epoch)
+            key = keys[epoch]
             if key:
                 try:
                     text = V.open_sealed(key, payload["cipher"], f"{gid}:{ev['seq']}")
@@ -248,6 +320,41 @@ def client_events(gid: str, events: list[dict]) -> list[dict]:
             payload.pop("cipher", None)
         out.append(ev)
     return out
+
+def p2p_prune():
+    now = time.time()
+    with P2P_LOCK:
+        for code in [k for k, v in P2P_ROOMS.items() if now - v.get("created", 0) > 900]:
+            P2P_ROOMS.pop(code, None)
+
+
+def p2p_new() -> str:
+    p2p_prune()
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    with P2P_LOCK:
+        while True:
+            code = "".join(secrets.choice(alphabet) for _ in range(6))
+            if code not in P2P_ROOMS:
+                P2P_ROOMS[code] = {"created": time.time(), "offer": None, "answer": None}
+                return code
+
+
+def p2p_get(code: str) -> dict | None:
+    p2p_prune()
+    with P2P_LOCK:
+        room = P2P_ROOMS.get(code)
+        if not room:
+            return None
+        return dict(room)
+
+
+def p2p_set(code: str, kind: str, sdp: dict):
+    with P2P_LOCK:
+        room = P2P_ROOMS.get(code)
+        if not room:
+            return False
+        room[kind] = sdp
+        return True
 
 
 def platform_rows() -> list[dict]:
@@ -302,6 +409,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_file(ROOT / "client" / "tacops.js", "application/javascript; charset=utf-8")
             if path in ("/p2p", "/p2p.html"):
                 return self.send_file(ROOT / "client" / "p2p.html", "text/html; charset=utf-8")
+            pm = P2P_ROUTE.match(path)
+            if pm and pm.group(1) and not pm.group(2):
+                room = p2p_get(pm.group(1))
+                if not room:
+                    return self.fail("room not found", 404)
+                return self.send_json({"ok": True, "room": pm.group(1),
+                                       "offer": room.get("offer"),
+                                       "answer": room.get("answer")})
             if path == "/api/platforms":
                 return self.send_json({"ok": True, "platforms": platform_rows()})
             if path == "/api/state":
@@ -309,14 +424,14 @@ class Handler(BaseHTTPRequestHandler):
                 for g in STORE.list_groups():
                     ev = STORE.load_events(g["id"])
                     groups.append({**g, "events": len(ev), "head": C.head(ev),
-                                   "vault": vault_public(STORE.load_vault(g["id"]))})
+                                   "vault": vault_public(load_vault(g["id"]))})
                 preview = None
                 if groups:
                     pg, pev, pok, pwhy, pmem = group_state(groups[0]["id"])
                     preview = {"group": pg, "events": client_events(groups[0]["id"], pev),
                                "members": pmem, "head": C.head(pev),
                                "verify": {"ok": pok, "reason": pwhy},
-                               "vault": vault_public(STORE.load_vault(groups[0]["id"]))}
+                               "vault": vault_public(load_vault(groups[0]["id"]))}
                 return self.send_json({"ok": True, "identities": STORE.list_identities(),
                                        "groups": groups, "preview": preview,
                                        "relay": RELAY_DEFAULT})
@@ -332,7 +447,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not gid:
                     return self.fail("group required")
                 return self.send_json({"ok": True, "group": gid,
-                                       "vault": vault_public(STORE.load_vault(gid))})
+                                       "vault": vault_public(load_vault(gid))})
             if path == "/api/solo":
                 from urllib.parse import parse_qs, urlparse
                 q = parse_qs(urlparse(self.path).query)
@@ -354,7 +469,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/groups":
                 return self.send_json({"ok": True, "groups": [
                     {**g, "events": len(STORE.load_events(g["id"])),
-                     "vault": vault_public(STORE.load_vault(g["id"]))}
+                     "vault": vault_public(load_vault(g["id"]))}
                     for g in STORE.list_groups()]})
             m = ROUTE.match(path)
             if m and m.group(2) is None:
@@ -363,7 +478,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"ok": True, "group": group,
                                        "events": client_events(gid, events),
                                        "members": mem, "head": C.head(events),
-                                       "vault": vault_public(STORE.load_vault(gid)),
+                                       "vault": vault_public(load_vault(gid)),
                                        "verify": {"ok": ok, "reason": why}})
             if m and m.group(2) == "export":
                 gid = m.group(1)
@@ -389,6 +504,18 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path = self.path.split("?")[0]
             b = body_json(self)
+
+            pm = P2P_ROUTE.match(path)
+            if pm:
+                code, kind = pm.group(1), pm.group(2)
+                if not code:
+                    return self.send_json({"ok": True, "room": p2p_new()})
+                if kind not in ("offer", "answer"):
+                    return self.fail("offer or answer required", 400)
+                sdp = b.get("sdp") if isinstance(b.get("sdp"), dict) else b
+                if not p2p_set(code, kind, sdp):
+                    return self.fail("room not found", 404)
+                return self.send_json({"ok": True, "room": code, "kind": kind})
 
             if path == "/api/identity":
                 handle = str(b.get("handle") or "").strip().lower()
@@ -528,6 +655,12 @@ class Handler(BaseHTTPRequestHandler):
                 STORE.delete_group(gid)
                 return self.send_json({"ok": True, "removed": gid})
 
+            if action == "rotate":
+                if ident["public"] != group.get("creator"):
+                    return self.fail("only the creator may rotate the group key", 403)
+                vault = rotate_vault(gid, group, events, "manual")
+                return self.send_json({"ok": True, "vault": vault_public(vault)})
+
             checked = False
             if action == "post":
                 text = str(b.get("text") or "")[:C.MAX_TEXT]
@@ -538,14 +671,17 @@ class Handler(BaseHTTPRequestHandler):
                 allowed, reason = C.check_policy(group, probe, events)
                 if not allowed:
                     return self.fail("policy: " + reason, 403)
-                vault = STORE.load_vault(gid)
-                if not vault.get("key"):
+                vault = load_vault(gid)
+                if not vault.get("key_sealed"):
                     vault = ensure_group_vault(gid, group, events)
-                if vault.get("key"):
+                key = group_key(gid, vault)
+                if key:
+                    epoch = int(vault.get("epoch", 1))
                     aad = f"{gid}:{len(events) + 1}"
-                    sealed = V.seal(V.b64d(vault["key"]), text.encode("utf-8"), aad)
+                    sealed = V.seal(key, text.encode("utf-8"), aad)
                     ev = C.append(ident, group, events, "post",
-                                  {"cipher": sealed, "enc": True, **meta})
+                                  {"cipher": sealed, "enc": True,
+                                   "epoch": epoch, **meta})
                 else:
                     ev = probe
                 checked = True
@@ -582,6 +718,8 @@ class Handler(BaseHTTPRequestHandler):
             STORE.append_event(gid, ev)
             if action == "join":
                 add_member_to_vault(gid, ident)
+            if action == "leave":
+                rotate_vault(gid, group, events + [ev], "leave")
             if action == "rule":
                 group = C.apply_policy(group, [ev])
                 STORE.save_group(group)

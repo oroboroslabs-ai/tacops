@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TacOps — Decentralized Communications Dashboard</title>
+<title>TacOps — Technical Operations</title>
 <meta name="theme-color" content="#050506">
-<meta name="description" content="TacOps: a black-and-silver decentralized communications dashboard for encrypted groups. Post to your group, or open a native platform composer when you choose.">
+<meta name="description" content="TacOps — Technical Operations: a black-and-silver decentralized communications dashboard for encrypted groups. Post to your group, or open a native platform composer when you choose.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23070A0C'/%3E%3Cpath d='M8 24 16 7l8 17' fill='none' stroke='%23D3E2EE' stroke-width='2.4'/%3E%3Cpath d='M11 24h10' stroke='%23F4F3EF' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/tacops.css">
 </head>
@@ -20,6 +20,7 @@
   </a>
   <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8"/></svg><input id="search" placeholder="Search posts, groups, shorts" autocomplete="off"></label>
   <div class="cover-right">
+    <a class="pill" href="/p2p" title="Encrypted P2P chat">P2P</a>
     <button class="pill" id="skinBtn" title="Dashboard style">REDDIT</button>
     <button class="pill scene" id="scenePill" title="Appearance scene">TACOPS</button>
     <span class="pill" id="modePill">COVER · GROUP</span>
@@ -105,6 +106,7 @@
         <div class="vaultrow"><span>Epoch</span><b id="vaultEpoch">—</b></div>
       </div>
       <button class="wide" id="accessBtn">Group access / key</button>
+      <button class="wide" id="rotateBtn">Rotate group key</button>
     </section>
 
     <section class="panel glass compact">

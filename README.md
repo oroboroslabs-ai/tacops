@@ -1,4 +1,4 @@
-# TacOps — Decentralized Communications Dashboard
+# TacOps — Technical Operations
 
 A local-first, group-owned social dashboard. Created by the Architect (Oroboros Labs). It looks and works like a charcoal
 Reddit feed, but posts are sealed into encrypted groups unless the user chooses
@@ -60,6 +60,8 @@ Outputs `dist/TacOps-linux-x64.tar.gz` and `dist/SHA256SUMS.txt`.
 - Local encrypted posts with X25519/HKDF×4/AES-256-GCM group keys.
 - Platform marks for local posts; optional native composer.
 - Inline native players for **TikTok, YouTube, and Google Drive**.
+- **P2P** room-code WebRTC chat with a session-local quad-layer HKDF key.
+- **Key rotation** manually and on leave; group keys sealed at rest.
 - Shorts filter for TikTok and YouTube Shorts.
 
 Other platforms remain account/marking connectors only; they do not embed video.

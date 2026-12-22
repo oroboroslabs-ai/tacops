@@ -663,6 +663,15 @@
   $("#newGroupBtn").onclick = groupModal;
   $("#joinBtn").onclick = joinModal;
   $("#accessBtn").onclick = groupAccessModal;
+  $("#rotateBtn").onclick = async () => {
+    if (!state.gid) return toast("Select a group first", true);
+    if (!state.me) return identityModal();
+    try {
+      const d = await api(`/api/groups/${state.gid}/rotate`, { method: "POST", body: JSON.stringify({ handle: state.me }) });
+      await selectGroup(state.gid);
+      toast(`Group key rotated to epoch ${d.vault?.epoch ?? "?"}`);
+    } catch (e) { toast(e.message, true); }
+  };
   $("#removeBtn").onclick = removeGroupModal;
   $("#syncBtn").onclick = syncGroup;
   $("#refreshBtn").onclick = async () => { await loadState(); if (state.gid) await selectGroup(state.gid); toast("Refreshed"); };
