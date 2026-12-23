@@ -1,11 +1,29 @@
 # TacOps — Technical Operations
 
-A local-first, group-owned social dashboard. Created by the Architect (Oroboros Labs). It looks and works like a charcoal
-Reddit feed, but posts are sealed into encrypted groups unless the user chooses
-to open a platform's own native composer.
+**Local-first, group-owned social dashboard. Encrypted groups, zero telemetry, runs on 127.0.0.1.**
 
-No accounts, no telemetry, no hosted service. The server binds to `127.0.0.1` by
-default. The relay is optional and separate.
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-2.1.0--beta.1-black.svg)](CHANGELOG.md)
+[![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Docker-lightgrey.svg)](#quick-start)
+
+TacOps is a charcoal Reddit-style dashboard where the group owns its posts, its keys and its feed.
+No accounts, no hosted service, no telemetry. The server binds to `127.0.0.1`; posts are sealed with
+X25519-wrapped group keys and AES-256-GCM; P2P chat runs over WebRTC with a four-layer HKDF session key.
+
+- Product page: <https://oroboroslabs-ai.github.io/anthropic/tacops.html>
+- Release notes: <https://oroboroslabs-ai.github.io/anthropic/tacops-updates.html>
+- Protocol specification: <https://oroboroslabs-ai.github.io/anthropic/core/protocol.html>
+## Quick start
+
+Docker (fastest):
+
+```bash
+docker compose up --build
+```
+
+Then open <http://127.0.0.1:8898/tacops>. Data stays in `./data`.
+
+Windows portable: download the release ZIP, run `TacOps.exe`, and the dashboard opens.
 
 ## Run from source
 
@@ -68,6 +86,15 @@ Other platforms remain account/marking connectors only; they do not embed video.
 OAuth token exchange and API publishing are intentionally not wired in this
 HTML build. See `TACOPS.md`.
 
+## Security posture
+
+- The server binds to `127.0.0.1` only; there is no hosted tenant and no telemetry.
+- Group keys are wrapped per member with X25519; local posts are sealed with AES-256-GCM.
+- **Known limit:** the prototype keeps wrapped group keys in the local vault so it can wrap for a
+  new member. That makes the local server a decryption authority on this machine. Client-side
+  wrapping is the next security milestone; the open items are listed on the release notes page.
+- The P2P relay, if used, carries ciphertext only; TURN still sees IP pairs and timing.
+
 ## Release and signing
 
 See `PUBLISH.md` and `SECURITY.md`. A published binary should be Authenticode
@@ -85,6 +112,13 @@ Unsigned local builds will trigger SmartScreen.
 AGPL-3.0-only. See `LICENSE`, `NOTICE`, and `LICENSING.md`. Commercial or
 closed-source use requires AGPL compliance or a separate written licence.
 The name and marks are reserved under `TRADEMARK.md`.
+
+## Commercial licensing
+
+The client source is AGPL-3.0-only. Organisations that cannot accept AGPL obligations can obtain a
+written commercial licence from the project owner; the name, marks and official builds are
+reserved under `TRADEMARK.md`. Contributions are accepted under `CLA.md`, which allows the project
+to keep dual licensing coherent.
 
 ## Repository layout
 
