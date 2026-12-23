@@ -13,6 +13,19 @@ X25519-wrapped group keys and AES-256-GCM; P2P chat runs over WebRTC with a four
 - Product page: <https://oroboroslabs-ai.github.io/anthropic/tacops.html>
 - Release notes: <https://oroboroslabs-ai.github.io/anthropic/tacops-updates.html>
 - Protocol specification: <https://oroboroslabs-ai.github.io/anthropic/core/protocol.html>
+## Screenshots
+
+<p align="center">
+  <img src="docs/screens/tacops-dashboard-commons.png" alt="TacOps dashboard with a signed group feed" width="820">
+</p>
+
+<p align="center">
+  <img src="docs/screens/tacops-composer-vault.png" alt="Composer, cover identity and group vault" width="400">
+  <img src="docs/screens/tacops-dashboard-video.png" alt="Vault-encrypted post with inline video" width="400">
+</p>
+
+**Static demo, no server:** <https://oroboroslabs-ai.github.io/anthropic/tacops-demo/> — the real client with
+a per-browser data shim. Nothing leaves your machine.
 ## Quick start
 
 Docker (fastest):
